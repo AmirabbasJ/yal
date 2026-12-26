@@ -1769,7 +1769,7 @@ describe('workout focus view', () => {
     expect(container.textContent).toContain('2/3')
     expect(container.textContent).toContain('3–5 Reps')
     expect(container.textContent).toContain('@ 60 kg')
-    expect(container.textContent).toContain('Rest 120s')
+    expect(container.textContent).toContain('Rest 120 s')
     expect(buttonNamed('Previous set').disabled).toBe(false)
     expect(buttonNamed('Next set').disabled).toBe(false)
   })

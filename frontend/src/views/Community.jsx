@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t, baseLang } from '../lib/i18n.js'
+import { t, baseLang, getLang } from '../lib/i18n.js'
 import { fmtDate, isoOf, exCount, capFirst } from '../lib/format.ts'
 import { remoteAuth } from '../lib/api.js'
 import {
@@ -131,7 +131,7 @@ export default function Community() {
     const n = ++seq.current
     setState(s => ({ ...s, loading: true, error: '', ...(more ? {} : { items: [] }) }))
     // Your language and English first, unless you are looking at your own.
-    const lang = mine ? '' : [...new Set([baseLang(), 'en'])].join(',')
+    const lang = mine ? '' : [...new Set([baseLang(getLang()), 'en'])].join(',')
     listShared({ type, q, sort, lang, mine, cursor: more ? state.next : null })
       .then(r => { if (n === seq.current) setState(s => ({ items: more ? [...s.items, ...r.items] : r.items, next: r.next, loading: false, error: '' })) })
       .catch(e => { if (n === seq.current) setState(s => ({ ...s, loading: false, error: sharedError(e) })) })
@@ -430,7 +430,7 @@ function ConsentSheet({ type, it, close, done }) {
   const payload = it.payload.exId && !it.payload.exName ? { ...it.payload, exName: defTitle } : it.payload
   const go = async () => {
     setBusy(true)
-    const body = { type, src: it.src, title: title.trim(), desc: desc.trim(), lang: baseLang(), payload, consent: { v: consent.v, hash: consent.hash, own } }
+    const body = { type, src: it.src, title: title.trim(), desc: desc.trim(), lang: baseLang(getLang()), payload, consent: { v: consent.v, hash: consent.hash, own } }
     let tries = 0
     for (;;) {
       try {

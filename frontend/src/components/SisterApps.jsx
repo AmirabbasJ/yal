@@ -8,6 +8,7 @@ import { loadLink, onNutritionChange, link, unlink, refresh, setShown, guessUrl,
 import { confirmSheet } from '../sheets.jsx'
 import Icon from './Icon.jsx'
 import { Section, Row, Switch, Button, TextField } from './ui.jsx'
+import { latinDigits } from '../lib/digits.ts'
 
 /* Sister apps (v1.4.5, gm-hooks): Settings → Integrations → Sister apps → openNutrition. Linking
    this device to an openNutrition account, read-only (lib/sister-nutrition.js), what it may show
@@ -67,7 +68,7 @@ function LinkSetup({ close }) {
       placeholder="https://nutrition.example.com" value={url} onChange={e => setUrl(e.target.value)} />
     <label className="intg-label" htmlFor="on-code">{t('Code or token')}</label>
     <TextField id="on-code" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="one-time-code"
-      placeholder="ABCD1234" value={code} onChange={e => setCode(e.target.value)} />
+      placeholder="ABCD1234" value={code} onChange={e => setCode(latinDigits(e.target.value))} />
     <p className="sect-f" style={{ marginTop: 6 }}>{t('In openNutrition: Settings, Connected apps, Link openGym. Type the code it shows, or paste a token with summary access. The token stays on this device.')}</p>
     {err && <div className="small" role="alert" style={{ color: 'var(--red-ink)', margin: '4px 0 10px' }}>{err}</div>}
     <Button variant="primary" disabled={busy || !cleanUrl(url) || !code.trim()} onClick={go}>{busy ? t('Checking…') : t('Link')}</Button>

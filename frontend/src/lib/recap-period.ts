@@ -1,13 +1,14 @@
 // Which recap is due on a day (lib/recap.js): kept apart from the numbers so a light module
 // (lib/page-layout.js) can ask without pulling in the report.
 import { isoOf, todayISO, weekStartOf } from './format.ts'
+import { dateParts, dayIn, monthKey } from './calendar.ts'
 import type { ISODate, State } from '../types/model.ts'
 
 export interface RecapPeriod {
   kind: 'month' | 'week'
   from: ISODate
   to: ISODate
-  /** What the card's × remembers (S.recapSeen): 'm:YYYY-MM' or 'w:<the week's first day>'. */
+  /** What the card's × remembers (S.recapSeen): 'm:YYYY-MM' (a Shamsi month in Persian) or 'w:<the week's first day>'. */
   key: string
 }
 
@@ -21,10 +22,10 @@ export const addDays = (iso: ISODate, n: number): ISODate => { const d = dateOf(
  */
 export function recapPeriod(S: Pick<State, 'weekStart'> | null | undefined, today: ISODate = todayISO()): RecapPeriod | null {
   const d = dateOf(today)
-  if (d.getDate() === 1) {
+  if (dateParts(today).d === 1) {
     const to = addDays(today, -1)
-    const from = to.slice(0, 8) + '01'
-    return { kind: 'month', from, to, key: 'm:' + from.slice(0, 7) }
+    const month = monthKey(to)
+    return { kind: 'month', from: dayIn(month, 1), to, key: 'm:' + month }
   }
   if (d.getDay() === weekStartOf(S)) {
     const from = addDays(today, -7)

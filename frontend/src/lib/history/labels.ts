@@ -12,7 +12,7 @@ import { dbLoadOf, bellsIn } from '../dumbbells.ts'
 // React. i18n.js is the Vite half — import.meta.glob over the locale packs, useSyncExternalStore
 // for the hook — and it re-exports this very `t` from core, so nothing changes here except what
 // gets dragged along behind it.
-import { t } from '../i18n-core.ts'
+import { locDigits, t } from '../i18n-core.ts'
 import { isoRun, ltrRun } from '../bidi.js'
 import { failureSuffix } from '../failure-selection.ts'
 import { isPyramid, pyramidLabel, normalizePyramidWeight } from '../pyramid.js'
@@ -36,7 +36,7 @@ const EXPLICIT_MODES: Set<string | undefined> = new Set(['reps', 'time', 'cardio
 // words of the page's script in it, with every weight×reps inside it a left-to-right run of its
 // own. Native surfaces (watch, Live Activity, tiles) take it through stripBidi.
 export function setLabel(id: string | undefined, s: SetRow, cfg?: ExerciseCfg | null, speedUnit?: string | null, wUnit?: string | null): string {
-  return isoRun(setLabelText(id, s, cfg, speedUnit, wUnit))
+  return locDigits(isoRun(setLabelText(id, s, cfg, speedUnit, wUnit)))
 }
 function setLabelText(id: string | undefined, s: SetRow, cfg?: ExerciseCfg | null, speedUnit?: string | null, wUnit?: string | null): string {
   // The id is the caller's when the config does not carry one: a freestyle target is built
@@ -145,7 +145,7 @@ const repsOf = (cfg: ExerciseCfg, fmt: (v: number | undefined) => string = v => 
 
 /** "2 × 10", "3 × 8–12", "2 × 0:45": what a plan asks for per set, without its load. */
 export function setsRepsOf(cfg: ExerciseCfg): string {
-  return isoRun(setsRepsText(cfg))
+  return locDigits(isoRun(setsRepsText(cfg)))
 }
 function setsRepsText(cfg: ExerciseCfg): string {
   const mode = modeOf(cfg)
@@ -164,7 +164,7 @@ function setsRepsText(cfg: ExerciseCfg): string {
 // `at` is where a training-max rule stands (the 5/3/1 week of the next session, progression.ts
 // tmWeekFor) when the caller knows; without it 5/3/1 reads as its first week.
 export function exLine(cfg: ExerciseCfg, unit: string, speedUnit?: string | null, at?: TmAt): string {
-  return isoRun(exLineText(cfg, unit, speedUnit, at))
+  return locDigits(isoRun(exLineText(cfg, unit, speedUnit, at)))
 }
 // The training-max rules (package P1 owns their logic); read straight off the slot here.
 // `at.tm` is the TM the workout derives when the slot's own is empty (progression.ts tmAtFor).

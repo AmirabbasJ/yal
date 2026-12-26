@@ -22,6 +22,7 @@ import { exerciseCandidates } from './import-csv.js'
 import { aliasMatches, nameKey } from './import-choices.js'
 import { LOG_LIMITS } from './log-workout.ts'
 import { speedUnitOf, KMH_PER_MPH } from './speed.js'
+import { readTyped } from './digits.ts'
 
 export const TYPED_MAX_CHARS = 4000
 const LB_TO_KG = 0.45359237
@@ -56,7 +57,7 @@ const LIST_MARK = /^\s*(?:[-*•·–]+|\d{1,2}[.)])\s+/
 
 /** A line's name and the text after it, a list marker ("- ", "2. ") taken off. */
 export function splitTypedLine(line) {
-  const text = String(line || '').replace(LIST_MARK, '').trim()
+  const text = readTyped(line || '').replace(LIST_MARK, '').trim()
   // The sets start at the first number, or at a body-weight word ("Dips bw x 12").
   const m = /\d|(?:^|\s)(?:bw|body ?weight)\b/i.exec(text)
   const at = m ? m.index : -1

@@ -29,7 +29,7 @@ function readAndroidStrings(file, locale) {
   for (const key of androidKeys) {
     if (names.filter(name => name === key).length !== 1) fail(`${locale}: expected one Android ${key}`)
   }
-  if (locale === 'Italian' && names.some(name => !androidKeys.includes(name) && !androidOptional.includes(name))) fail(`${locale}: unexpected Android string key`)
+  if (locale !== 'English fallback' && names.some(name => !androidKeys.includes(name) && !androidOptional.includes(name))) fail(`${locale}: unexpected Android string key`)
   if (entries.some(([, , value]) => !value.trim())) fail(`${locale}: empty Android string value`)
   return new Map(entries.map(([, key, value]) => [key, value]))
 }
@@ -65,15 +65,16 @@ function readIosStrings(locale) {
   return entries
 }
 
-// Android's default values are the English fallback; only Italian has an override.
+// Android's default values are the English fallback; Italian and Persian are checked against it.
 const englishAndroid = readAndroidStrings(join(androidRoot, 'values/strings.xml'), 'English fallback')
-const italianAndroid = readAndroidStrings(join(androidRoot, 'values-it/strings.xml'), 'Italian')
+const translated = [['it', 'Italian'], ['fa', 'Persian']].map(([code, name]) => ({
+  name, android: readAndroidStrings(join(androidRoot, `values-${code}/strings.xml`), name), ios: readIosStrings(code),
+}))
 for (const [key, value] of Object.entries(androidEnglish)) {
   if (englishAndroid?.get(key) !== value) fail(`${key}: English fallback changed`)
-  if (italianAndroid?.get(key) === value) fail(`${key}: Italian must have localized copy`)
+  for (const { name, android } of translated) if (android?.get(key) === value) fail(`${key}: ${name} must have localized copy`)
 }
 const englishIos = readIosStrings('en')
-const italianIos = readIosStrings('it')
 // en.lproj overrides Info.plist on an English phone: it has to say what Info.plist says, or a
 // newer wording there (filming a set) never reaches anyone.
 const plist = readFileSync(join(iosRoot, 'Info.plist'), 'utf8')
@@ -82,14 +83,14 @@ for (const key of usageKeys) {
   if (m && englishIos.get(key) !== m[1].replace(/&amp;/g, '&')) fail(`${key}: en.lproj/InfoPlist.strings differs from Info.plist`)
 }
 for (const key of usageKeys) {
-  if (englishIos.get(key) === italianIos.get(key)) fail(`${key}: Italian must have localized copy`)
+  for (const { name, ios } of translated) if (englishIos.get(key) === ios.get(key)) fail(`${key}: ${name} must have localized copy`)
 }
 
 const project = readFileSync(join(frontend, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8')
-for (const locale of ['en', 'it']) {
+for (const locale of ['en', 'it', 'fa']) {
   if (!project.includes(`${locale}.lproj/InfoPlist.strings`)) fail(`Xcode project does not include ${locale}.lproj/InfoPlist.strings`)
 }
-if (/\w+(?:-\w+)?\.lproj\/InfoPlist\.strings/.test(project.replace(/(?:en|it)\.lproj\/InfoPlist\.strings/g, ''))) {
+if (/\w+(?:-\w+)?\.lproj\/InfoPlist\.strings/.test(project.replace(/(?:en|it|fa)\.lproj\/InfoPlist\.strings/g, ''))) {
   fail('Xcode project includes an unexpected localized InfoPlist.strings resource')
 }
 
@@ -97,5 +98,5 @@ if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'))
   process.exitCode = 1
 } else {
-  console.log('Native localization resources cover English fallback and Italian.')
+  console.log('Native localization resources cover English fallback, Italian and Persian.')
 }

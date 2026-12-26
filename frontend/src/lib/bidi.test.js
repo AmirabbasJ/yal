@@ -8,6 +8,7 @@ import he from '../locales/he.js'
 import { LRI, FSI, PDI, isoRun, ltrRun, isoDir, balanceIso, stripBidi, rtlLang } from './bidi.js'
 import { setLabel, setsRepsOf, exLine } from './history.ts'
 import { fmtVol, fmtWeight } from './format.ts'
+import { faDigits } from './digits.ts'
 import { bestSetLabel, shareCardModel } from './share-card.js'
 import { wrapText, drawText } from './workout-card.js'
 
@@ -32,11 +33,13 @@ describe('left to right: nothing changes', () => {
 })
 
 describe.each([['ar', ar], ['fa', fa], ['he', he]])('right to left (%s)', (lang, pack) => {
+  // Persian writes its own digits.
+  const n = s => (lang === 'fa' ? faDigits(s) : s)
   it('isolates a set, a weight and a volume as one left-to-right run', () => {
     _setLangState(lang, pack, null, null)
     expect(rtlLang()).toBe(true)
     // "22.5×12" read "12×22.5" in History's detail
-    expect(stripBidi(setLabel('0025', { w: 22.5, r: 12, done: true }, press.target))).toBe('22.5×12')
+    expect(stripBidi(setLabel('0025', { w: 22.5, r: 12, done: true }, press.target))).toBe(n('22.5×12'))
     const label = setLabel('0025', { w: 22.5, r: 12, done: true }, press.target)
     expect(label.startsWith(LRI)).toBe(true)
     expect(label.endsWith(PDI)).toBe(true)
@@ -44,12 +47,12 @@ describe.each([['ar', ar], ['fa', fa], ['he', he]])('right to left (%s)', (lang,
     const rir = setLabel('0025', { w: 65, r: 10, rir: 3, done: true }, press.target)
     expect(rir.startsWith(LRI)).toBe(true)
     expect(rir.indexOf('RIR') < rir.lastIndexOf(PDI)).toBe(true)
-    expect(fmtVol(8055, 'kg')).toBe(lri('8,055 kg'))
-    expect(fmtWeight(78.6, 'kg')).toBe(lri('78.6 kg'))
-    expect(stripBidi(setsRepsOf({ sets: 3, reps: 10 }))).toBe('3 × 10')
-    expect(setsRepsOf({ sets: 3, reps: 10 })).toBe(lri('3 × 10'))
+    expect(fmtVol(8055, 'kg')).toBe(lri(n('8,055 kg')))
+    expect(fmtWeight(78.6, 'kg')).toBe(lri(n('78.6 kg')))
+    expect(stripBidi(setsRepsOf({ sets: 3, reps: 10 }))).toBe(n('3 × 10'))
+    expect(setsRepsOf({ sets: 3, reps: 10 })).toBe(lri(n('3 × 10')))
     // the share cards' best set: "25 kg × 10", not "kg × 10 25"
-    expect(bestSetLabel({ ...press, sets: [{ w: 25, r: 10, done: true }] })).toBe(lri('25 kg × 10'))
+    expect(bestSetLabel({ ...press, sets: [{ w: 25, r: 10, done: true }] })).toBe(lri(n('25 kg × 10')))
   })
 
   it('keeps a set with words of the page in its own direction, its numbers still in order', () => {
@@ -58,9 +61,9 @@ describe.each([['ar', ar], ['fa', fa], ['he', he]])('right to left (%s)', (lang,
     const label = setLabel('0025', { w: 15, r: 15, done: true, sides: { L: side(8), R: side(7) } }, { mode: 'reps', side: true, reps: 16, weight: 15 })
     // first-strong around it, and each weight×reps its own left-to-right run
     expect(label.startsWith(FSI)).toBe(true)
-    expect(label).toContain(lri('15×8'))
-    expect(label).toContain(lri('15×7'))
-    expect(stripBidi(label)).toBe(`${pack.L} 15×8 · ${pack.R} 15×7`)
+    expect(label).toContain(lri(n('15×8')))
+    expect(label).toContain(lri(n('15×7')))
+    expect(stripBidi(label)).toBe(n(`${pack.L} 15×8 · ${pack.R} 15×7`))
     expect(isoDir(label)).toBe('auto')
     expect(isoDir('60×8')).toBe('ltr')
   })
@@ -69,8 +72,8 @@ describe.each([['ar', ar], ['fa', fa], ['he', he]])('right to left (%s)', (lang,
     _setLangState(lang, pack, null, null)
     const w = { d: '2026-11-09', start: 0, end: 48 * 60000, entries: [{ ...press, sets: [{ w: 25, r: 10, done: true }] }] }
     const model = shareCardModel(w, { unit: 'kg', nameOf: () => 'Single-Arm Landmine Press' })
-    expect(model.lifts[0].best).toBe(lri('25 kg × 10'))
-    expect(model.stats.find(s => s.id === 'volume').value).toBe(lri('250 kg'))
+    expect(model.lifts[0].best).toBe(lri(n('25 kg × 10')))
+    expect(model.stats.find(s => s.id === 'volume').value).toBe(lri(n('250 kg')))
   })
 })
 

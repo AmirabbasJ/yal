@@ -5,6 +5,7 @@ import { useUI } from '../store/useUI.js'
 import { t, tn, exerciseNameFor, exerciseNameClass, dateLocale } from '../lib/i18n.js'
 import { exOr } from '../lib/exercises.ts'
 import { fmtDate, todayISO, isoOf, uid } from '../lib/format.ts'
+import { monthKey, monthTitle, shamsi, yearStart } from '../lib/calendar.ts'
 import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import {
   collectNotes, filterNotes, normFilter, filterIsEmpty, kindCounts, notedExercises, foldersOf, withFolder,
@@ -30,7 +31,7 @@ import { menuSheet, confirmSheet, workoutDetailSheet, exerciseHistorySheet, dayN
 const ui = () => useUI.getState()
 const store = () => useStore.getState()
 const exName = id => exerciseNameFor(exOr(id))
-const monthLabel = ym => new Date(ym + '-15T12:00:00').toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
+const monthLabel = ym => (shamsi() ? monthTitle(ym) : new Date(ym + '-15T12:00:00').toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' }))
 const noteIcon = n => n.kind === 'recovery' ? RECOVERY_ICON[n.recKind] || 'sparkles' : n.kind === 'day' && n.tag ? DAY_NOTE_ICON[n.tag] : NOTE_KIND_ICON[n.kind]
 // The note's heading: its exercise, its workout, its quick pick or its kind.
 function noteHead(n) {
@@ -122,7 +123,7 @@ function DatesSheet({ filter, onChange, close }) {
   const presets = [
     { label: t('Last 30 days'), f: back(30) },
     { label: t('Last 3 months'), f: back(91) },
-    { label: t('This year'), f: today.slice(0, 4) + '-01-01' },
+    { label: t('This year'), f: yearStart(today) },
   ]
   return <>
     <h3>{t('Dates')}</h3>
@@ -224,7 +225,7 @@ export default function Journal() {
   // Dated notes by month, then the ones that are true every time.
   const groups = []
   for (const n of shown) {
-    const key = n.d ? n.d.slice(0, 7) : 'always'
+    const key = n.d ? monthKey(n.d) : 'always'
     let g = groups.at(-1)
     if (!g || g.key !== key) { g = { key, items: [] }; groups.push(g) }
     g.items.push(n)

@@ -17,6 +17,7 @@ import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
+import { shownLang } from './app-lang.js';
 import { dayReminderPush, nudgePush, restTimerPush, testPush } from './push-messages.js';
 import { reminderOf as checkinReminderOf, dueKeys as checkinDueKeys, dueKind as checkinDueKind, checkinPush } from './checkin-reminder.js';
 import { verifyError, isMisconfigured, originHint } from './verify-error.js';
@@ -608,7 +609,7 @@ function nudgeTick(user, S, now) {
   console.log('nudge firing', user.id, rid);
   user.lastNudge = now.date;
   saveDb();
-  sendPush(user.id, nudgePush(S.lang, toneOf(S.reminder), routine, now.date));
+  sendPush(user.id, nudgePush(shownLang(S.lang), toneOf(S.reminder), routine, now.date));
 }
 // What the tick needs to know before it reads a whole state: the reminder settings and whether
 // the Coach was agreed to, kept per user against the state file's mtime and size. The state cache
@@ -652,7 +653,7 @@ function checkinTick(user, sum) {
   console.log('checkin reminder firing', user.id, kind);
   user.lastCheckin = now.date;
   saveDb();
-  sendPush(user.id, checkinPush(S?.lang, kind));
+  sendPush(user.id, checkinPush(shownLang(S?.lang), kind));
 }
 // "Your year in openGym" (wrapped.js): once per user and year, on Dec 1 from 18:00 server time.
 // The year it went out for is written to db.json before the send, so a crash after it, a restart
@@ -662,7 +663,7 @@ function wrappedTick(user, sum, year) {
   console.log('wrapped push firing', user.id, year);
   user.wrappedPush = year;
   saveDb();
-  sendPush(user.id, wrappedPush(sum.wrapped.lang, year));
+  sendPush(user.id, wrappedPush(shownLang(sum.wrapped.lang), year));
 }
 setInterval(() => {
   // Server time, read through Date.now() so the tests' clock moves it too.
@@ -698,7 +699,7 @@ setInterval(() => {
       console.log('reminder firing', user.id, rid);
       user.lastReminder = now.date;
       saveDb();
-      sendPush(user.id, dayReminderPush(S.lang, routine));
+      sendPush(user.id, dayReminderPush(shownLang(S.lang), routine));
     } catch (e) {
       console.error('reminder tick', user.id, e);
     }
@@ -2402,7 +2403,7 @@ function dataWritable() {
 // The trainer feature's routes (docs/TRAINERS.md): roles and consent (trainers/routes.js) and the
 // dashboard on top of it (trainers/dashboard-routes.js), sharing one guard and one sharing log.
 const NUTRITION = nutritionSourceFrom(process.env);
-const trainerNotify = createNotify({ log: shareLog, sendPush: (uid, p) => sendPush(uid, p), langOf: uid => readStateCached(uid)?.lang || 'en' });
+const trainerNotify = createNotify({ log: shareLog, sendPush: (uid, p) => sendPush(uid, p), langOf: uid => shownLang(readStateCached(uid)?.lang) || 'en' });
 const trainerRolesOf = uid => {
   const r = org.rolesOf(uid);
   return { trainer: r.freeTrainer || r.staff.some(x => x.role === 'trainer' && org.activeGym(x.gymId)), lead: r.staff.some(x => x.role === 'lead' && org.activeGym(x.gymId)) };
@@ -3352,7 +3353,7 @@ const routes = {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });
     if (pushThrottled(res, PUSH_TESTS, user)) return;
-    await sendPush(user.id, testPush(readStateCached(user.id)?.lang));
+    await sendPush(user.id, testPush(shownLang(readStateCached(user.id)?.lang)));
     json(res, 200, { ok: true });
   },
 
@@ -3368,7 +3369,7 @@ const routes = {
     const n = typeof raw === 'number' || typeof raw === 'string' ? Number(raw) : NaN;
     if (!(n >= 1)) return json(res, 400, { error: 'seconds required' });
     const sec = Math.min(3600, Math.round(n));
-    scheduleRestTimer(user.id, deviceIdOf(body.deviceId), sec, readStateCached(user.id)?.lang, typeof body.next === 'string' ? body.next : null);
+    scheduleRestTimer(user.id, deviceIdOf(body.deviceId), sec, shownLang(readStateCached(user.id)?.lang), typeof body.next === 'string' ? body.next : null);
     json(res, 200, { ok: true });
   },
 

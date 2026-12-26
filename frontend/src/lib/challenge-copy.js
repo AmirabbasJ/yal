@@ -42,10 +42,14 @@ export function challengeCount(p, unit = 'kg') {
   return `${fmtNum(Math.min(Math.floor(p.have), 99999))} / ${fmtNum(p.n)}`
 }
 
-/** "November 2026" in the app's language. */
+/**
+ * "November 2026" in the app's language. The challenges run by the Gregorian month in every
+ * language, since the picks and badges are kept in the profile under it: in Persian too, so the
+ * label says "نوامبر ۲۰۲۶" there and not a Shamsi month it would not match.
+ */
 export function monthLabel(key, { short = false } = {}) {
   const [y, m] = key.split('-').map(Number)
-  try { return new Date(y, m - 1, 15).toLocaleDateString(dateLocale(), short ? { month: 'short', year: 'numeric' } : { month: 'long', year: 'numeric' }) } catch { return key }
+  try { return new Date(y, m - 1, 15).toLocaleDateString(dateLocale().replace('-ca-persian', '-ca-gregory'), short ? { month: 'short', year: 'numeric' } : { month: 'long', year: 'numeric' }) } catch { return key }
 }
 
 /** "2 of 3 done". */

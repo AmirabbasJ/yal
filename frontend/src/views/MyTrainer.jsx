@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t, baseLang } from '../lib/i18n.js'
+import { t, getLang } from '../lib/i18n.js'
 import { fmtDate } from '../lib/format.ts'
 import { MOBILE, shareExport } from '../lib/mobile.js'
 import { CATEGORY_IDS, TRAINER_DEFAULTS, leadScopes, sharesNothing } from '../lib/sharing-scopes.js'
@@ -20,6 +20,7 @@ import Icon from '../components/Icon.jsx'
 import { getInbox, answerItem, markSeen, undoChange, previewGrant, changeLines, trainerError } from '../lib/trainer-api.js'
 import { noticeText } from '../lib/trainer-notice-text.js'
 import TrainerMember from '../components/TrainerMember.jsx'
+import { latinDigits } from '../lib/digits.ts'
 
 const ICON = { metrics: 'gauge', workouts: 'dumbbell', plans: 'calendar', bodyweight: 'scale', measurements: 'ruler', photos: 'image', notes: 'pencil', nutrition: 'heart' }
 const TINT = { metrics: 'var(--blue)', workouts: 'var(--green)', plans: 'var(--orange)', bodyweight: 'var(--teal)', measurements: 'var(--indigo)', photos: 'var(--pink)', notes: 'var(--yellow)', nutrition: 'var(--red)' }
@@ -144,7 +145,7 @@ function InboxCard({ item, unit, onAnswer }) {
 
 export default function MyTrainerPage() {
   const S = useStore(s => s.S)
-  const lang = S.lang || baseLang(navigator.language || 'en')
+  const lang = getLang()
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
   const loc = useLocation()
@@ -235,7 +236,7 @@ export default function MyTrainerPage() {
       <div className="intg-field" style={{ margin: '10px 12px' }}>
         <label className="intg-label" htmlFor="trainer-code">{t('Trainer or gym code')}</label>
         <TextField id="trainer-code" name="trainer-code" placeholder="TR-XXXXX-XXXXX" value={code} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-          maxLength={20} onChange={e => setCode(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') check() }} />
+          maxLength={20} onChange={e => setCode(latinDigits(e.target.value))} onKeyDown={e => { if (e.key === 'Enter') check() }} />
       </div>
       <div style={{ margin: '0 12px 12px' }}><Button variant="primary" size="sm" disabled={busy || !code.trim()} onClick={() => check()}>{t('Check code')}</Button></div>
     </Section>

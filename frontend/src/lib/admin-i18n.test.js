@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import faPack from '../admin-locales/fa.ts'
 import itPack from '../admin-locales/it.js'
 import zhPack from '../admin-locales/zh.ts'
 import { _setLangState } from './i18n-core.ts'
@@ -28,6 +29,15 @@ describe('admin locale packs', () => {
     expect(adminT('auto-hide')).toBe('自动隐藏')
     expect(adminT('reports')).toBe('举报')
     expect(adminT(' (paused)')).toBe('（已暂停）')
+    _setLangState('fa', {}, null, null)
+    expect(adminT('Users')).toBe('کاربران')
+    expect(adminT('{0} min ago', 4)).toBe('4 دقیقه پیش')
+    expect(adminT('nochange')).toBe('بدون تغییر')
+    expect(adminT('Identity provider')).toBe('ارائه‌دهنده هویت')
+    expect(adminT('Community')).toBe('جامعه')
+    expect(adminT('auto-hide')).toBe('پنهان‌سازی خودکار')
+    expect(adminT('reports')).toBe('گزارش‌ها')
+    expect(adminT(' (paused)')).toBe(' (متوقف)')
     _setLangState('fr', {}, null, null)
     expect(adminT('Users')).toBe('Users')
   })
@@ -39,10 +49,10 @@ describe('admin locale packs', () => {
     _setLangState('zh', {}, null, null)
     expect(adminT('COACH_DISABLED')).toBe('COACH_DISABLED')
   })
-  it.each(['en', 'it', 'zh'])('inserts names literally in %s confirmations', lang => {
+  it.each(['en', 'it', 'zh', 'fa'])('inserts names literally in %s confirmations', lang => {
     _setLangState(lang, {}, null, null)
     for (const name of ['$&', '$`', "$'", '$$', 'Alice $& Bob']) {
-      const expected = { it: `Eliminare ${name}?`, zh: `删除 ${name}？`, en: `Delete ${name}?` }[lang]
+      const expected = { it: `Eliminare ${name}?`, zh: `删除 ${name}？`, fa: `${name} حذف شود؟`, en: `Delete ${name}?` }[lang]
       expect(adminT('Delete {0}?', name)).toBe(expected)
     }
   })
@@ -52,6 +62,8 @@ describe('admin locale packs', () => {
     expect(auditLine({ ev: 'auth.login.fail', ok: false }).sub).toBe('richiedente sconosciuto')
     _setLangState('zh', {}, null, null)
     expect(auditLine({ ev: 'auth.login.fail', ok: false }).sub).toBe('未知调用者')
+    _setLangState('fa', {}, null, null)
+    expect(auditLine({ ev: 'auth.login.fail', ok: false }).sub).toBe('درخواست‌کننده ناشناس')
   })
 
 })
@@ -70,7 +82,7 @@ describe('admin moderation vocabulary', () => {
     })
   })
 
-  it.each([['it', itPack], ['zh', zhPack]])('has a translation for every moderation token in %s', (lang, pack) => {
+  it.each([['it', itPack], ['zh', zhPack], ['fa', faPack]])('has a translation for every moderation token in %s', (lang, pack) => {
     _setLangState(lang, {}, null, null)
     for (const key of [...Object.values(MODERATION_REASON_LABELS), ...Object.values(MODERATION_ACTIONS)]) {
       expect(adminT(key)).toBe(pack[key])
@@ -80,6 +92,7 @@ describe('admin moderation vocabulary', () => {
   it('knows which languages have their own admin pack', () => {
     expect(adminHasPack('it')).toBe(true)
     expect(adminHasPack('zh')).toBe(true)
+    expect(adminHasPack('fa')).toBe(true)
     expect(adminHasPack('zh-TW')).toBe(false)
     expect(adminHasPack('de')).toBe(false)
     expect(adminHasPack('de-CH')).toBe(false)

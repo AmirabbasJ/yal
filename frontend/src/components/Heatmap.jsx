@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { fmtVol, isoOf, todayISO, MONTHS, weekStartOf, weekDayOffset } from '../lib/format.ts'
+import { fmtVol, fmtDate, isoOf, todayISO, weekStartOf, weekDayOffset } from '../lib/format.ts'
+import { dateParts, monthKey, monthName, shamsi } from '../lib/calendar.ts'
 import { workoutDay, workoutDuration, sessionVolume } from '../lib/history.ts'
 import { t, tn } from '../lib/i18n.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
@@ -58,13 +59,13 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
   dayLabels[weekDayOffset(5, ws)] = 'Fri'
 
   const months = [], cols = []
-  let lastMonth = -1
+  let lastMonth = ''
   for (let wk = 0; wk <= 52; wk++) {
     const colStart = new Date(start); colStart.setDate(start.getDate() + wk * 7)
-    const mo = colStart.getMonth()
-    const showM = mo !== lastMonth && colStart.getDate() <= 7 && wk < 51
-    months.push(<span key={wk}>{showM ? t(MONTHS[mo]) : ''}</span>)
-    if (colStart.getDate() <= 7) lastMonth = mo
+    const colIso = isoOf(colStart), mo = monthKey(colIso), first = dateParts(colIso).d <= 7
+    const showM = mo !== lastMonth && first && wk < 51
+    months.push(<span key={wk}>{showM ? monthName(mo, true) : ''}</span>)
+    if (first) lastMonth = mo
     const cells = []
     for (let d = 0; d < 7; d++) {
       const day = new Date(colStart); day.setDate(colStart.getDate() + d)
@@ -75,7 +76,7 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
       const note = !counts && !a && dayNoteOf(S, key)
       const cls = 'hm-c l' + level(a) + (note ? ' noted' : '') + (key === todayISO() ? ' today' : '') + (day > today ? ' future' : '')
       cells.push(<div key={d} className={cls}
-        title={key + (a && counts ? ` · ${countLabel ? countLabel(a.n) : a.n}` : a ? ` · ${tn('{0} workout', '{0} workouts', a.n)} · ${t('{0} min', a.min)} · ${fmtVol(a.vol, S.unit)}` : note ? ` · ${dayNoteLine(note, t)}` : '')}
+        title={(shamsi() ? fmtDate(key, true, true) : key) + (a && counts ? ` · ${countLabel ? countLabel(a.n) : a.n}` : a ? ` · ${tn('{0} workout', '{0} workouts', a.n)} · ${t('{0} min', a.min)} · ${fmtVol(a.vol, S.unit)}` : note ? ` · ${dayNoteLine(note, t)}` : '')}
         {...tappable(a || note ? () => onDay?.(key) : undefined)} />)
     }
     cols.push(<div key={wk} className="hm-col">{cells}</div>)

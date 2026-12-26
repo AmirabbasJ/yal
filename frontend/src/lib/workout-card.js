@@ -15,7 +15,7 @@ import { isWarmupRow } from './workout-model.ts'
 import { MUSCLES, INERT, levelsOf, loadOfWorkouts } from './muscles.ts'
 import { regionLevel } from './body-geometry-level.js'
 import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from './format.ts'
-import { t, exerciseNameClass } from './i18n-core.ts'
+import { t, exerciseNameClass, locDigits } from './i18n-core.ts'
 import { parseColor, mixColor, FORMATS, drawBrand, roundRect } from './card-draw.js'
 import { isoRun } from './bidi.js'
 
@@ -431,7 +431,8 @@ export function drawText(ctx, item, colors, rtl, family) {
   ctx.font = `${item.weight} ${item.size}px ${family}`
   // Each line is its own isolated run on a right-to-left card (lib/bidi.js): a set keeps reading
   // "25 kg × 10", and a Latin name cut short keeps its "…" at its own end, not in front of it.
-  ctx.fillText(rtl ? isoRun(item.text, true) : item.text, item.x, item.y)
+  const text = locDigits(item.text)
+  ctx.fillText(rtl ? isoRun(text, true) : text, item.x, item.y)
 }
 /** One body view (front or back) into a box, shaded by `levels`. */
 export function drawView(ctx, view, box, levels, shades) {

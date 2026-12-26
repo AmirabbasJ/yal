@@ -35,6 +35,7 @@ import { deriveSessionName } from './session-merge.js'
 import { queueOf, weekTally } from './queue.ts'
 import { workoutsLeft } from './week-left.js'
 import { todayISO, isoOf, fmtNum, weekStartOf, startOfWeek, weekKey, exerciseNameText } from './format.ts'
+import { monthKey, monthSpan } from './calendar.ts'
 import { accentPair, accentValue } from './accent.js'
 import { speedUnitOf } from './speed.js'
 import { isOn } from './modules.js'
@@ -155,11 +156,11 @@ function nextOf (days, today) {
   return { name: d.name, iso: d.iso, weekday: d.weekday, today: d.iso === today, ids: d.ids || [], count: d.count || 0 }
 }
 
-// PRs this calendar month, and the last one.
+// PRs this calendar month (Shamsi in Persian), and the last one.
 function recordsOf (S, today) {
-  const month = today.slice(0, 7)
+  const { from, to } = monthSpan(monthKey(today))
   let n = 0
-  for (const w of S.workouts) if (w && typeof w.d === 'string' && w.d.startsWith(month) && Array.isArray(w.prs)) n += w.prs.length
+  for (const w of S.workouts) if (w && typeof w.d === 'string' && w.d >= from && w.d <= to && Array.isArray(w.prs)) n += w.prs.length
   return { month: n, monthLine: tn('{0} PR this month', '{0} PRs this month', n), last: lastPrOf(S) }
 }
 

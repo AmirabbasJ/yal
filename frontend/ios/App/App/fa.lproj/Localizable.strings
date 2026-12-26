@@ -1,0 +1,24 @@
+/* Written by ios/ci/voice-strings.mjs: change it there. */
+"Start workout" = "شروع تمرین";
+"Starts today’s planned workout, or opens the one already running." = "تمرین برنامه‌ریزی‌شده امروز را شروع می‌کند، یا تمرین در حال اجرا را باز می‌کند.";
+"Log weight" = "ثبت وزن";
+"Logs your body weight without opening openGym." = "وزن بدنتان را بدون باز کردن openGym ثبت می‌کند.";
+"Weight" = "وزن";
+"What’s your weight?" = "وزنتان چقدر است؟";
+"Today’s workout" = "تمرین امروز";
+"Tells you what’s planned for today." = "می‌گوید برای امروز چه برنامه‌ای دارید.";
+"Week streak" = "هفته‌های پیاپی";
+"Tells you how many weeks in a row you trained." = "می‌گوید چند هفته پشت سر هم تمرین کرده‌اید.";
+"Open openGym once, then ask me again." = "یک بار openGym را باز کنید، بعد دوباره از من بپرسید.";
+"You’re in the middle of %@." = "الان وسط %@ هستید.";
+"You’re in the middle of a workout." = "الان وسط یک تمرین هستید.";
+"Your workout" = "تمرین شما";
+"%@ is done for today. Nice work." = "%@ برای امروز تمام شد. آفرین.";
+"Today: %@." = "امروز: %@.";
+"Rest day today. Next up: %@ on %@." = "امروز روز استراحت است. بعدی: %@، %@.";
+"Nothing planned today." = "امروز برنامه‌ای ندارید.";
+"No streak yet. One workout this week starts one." = "هنوز هفته پیاپی ندارید. یک تمرین در این هفته آن را شروع می‌کند.";
+"Week streak: %d. This week already counts." = "هفته‌های پیاپی: %d. این هفته هم حساب شده است.";
+"Week streak: %d. One workout this week keeps it going." = "هفته‌های پیاپی: %d. یک تمرین در این هفته آن را ادامه می‌دهد.";
+"That doesn’t sound like a weight. Try again?" = "این شبیه وزن نیست. دوباره امتحان کنید؟";
+"Logged %@." = "%@ ثبت شد.";

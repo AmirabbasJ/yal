@@ -81,6 +81,8 @@ const addBurstTo = (row, restSec) => {
   return { ...addCluster(row, { r: reps, restSec }), r: (row.r || 0) + reps }
 }
 
+const restText = sec => `${t('Rest')} ${t('{0} s', sec)}`
+
 function Prescription({ entry, setIdx, unit, fallbackRest, children }) {
   const target = entry.target || {}
   // Double progression's range is the plan's (`planned`, as the Cards layout reads it). Today's
@@ -95,8 +97,8 @@ function Prescription({ entry, setIdx, unit, fallbackRest, children }) {
     ? `RPE ${fmtNum(target.rpeMin)}${target.rpeMax > target.rpeMin ? `–${fmtNum(target.rpeMax)}` : ''}`
     : ''
   // An exercise on 'No timer' (restOff) shows no rest, whatever the default is.
-  const rest = target.restOff === true ? '' : target.restSec > 0 ? `Rest ${target.restSec}s` : fallbackRest > 0 ? `Rest ${fallbackRest}s` : ''
-  const badges = [reps && `${reps} Reps`, load, rpe, rest, target.tempo].filter(Boolean)
+  const rest = target.restOff === true ? '' : target.restSec > 0 ? restText(target.restSec) : fallbackRest > 0 ? restText(fallbackRest) : ''
+  const badges = [reps && `${reps} ${t('Reps')}`, load, rpe, rest, target.tempo].filter(Boolean)
 
   const sets = entry.sets || []
   return <div className="focus-prescription">

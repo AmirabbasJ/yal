@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
-import { fmtDate } from '../lib/format.ts'
+import { fmtDate, todayISO, yearOf } from '../lib/format.ts'
 import { STREAK_BADGES, FREEZE_MAX, streakCelebration, streakInfo } from '../lib/streak.ts'
 import { reducedMotion } from '../lib/use-swipe-row.js'
 import { vibrate } from '../lib/sound.js'
@@ -270,7 +270,7 @@ export const profileBadgesSheet = info => useUI.getState().openSheet(close => <P
  */
 export function FrozenWeeks ({ frozen }) {
   if (!Array.isArray(frozen) || !frozen.length) return null
-  const shown = frozen.slice(-3).map(wk => fmtDate(wk, false, wk.slice(0, 4) !== String(new Date().getFullYear()))).join(', ')
+  const shown = frozen.slice(-3).map(wk => fmtDate(wk, false, yearOf(wk) !== yearOf(todayISO()))).join(', ')
   return <div className="muted small streak-frozen" data-streak-frozen>
     <FreezeGlyph />
     <span>{frozen.length === 1 ? t('A freeze covered the week of {0}, so the streak kept going.', shown) : t('Freezes covered the weeks of {0}, so the streak kept going.', shown)}</span>
@@ -284,7 +284,7 @@ export function FrozenWeeks ({ frozen }) {
  */
 export function ExcusedWeeks ({ excused, left }) {
   if (!Array.isArray(excused) || !excused.length) return null
-  const shown = excused.slice(-3).map(wk => fmtDate(wk, false, wk.slice(0, 4) !== String(new Date().getFullYear()))).join(', ')
+  const shown = excused.slice(-3).map(wk => fmtDate(wk, false, yearOf(wk) !== yearOf(todayISO()))).join(', ')
   return <div className="muted small streak-excused" data-streak-excused>
     <span className="wk-exc" aria-hidden="true"><Icon name="cloud" /></span>
     <span>{excused.length === 1 ? t('A sick or travel note excused the week of {0}.', shown) : t('Sick or travel notes excused the weeks of {0}.', shown)}{' '}{tn('One left this year.', '{0} left this year.', left ?? 0)}</span>

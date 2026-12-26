@@ -2,6 +2,7 @@
 // cut into, and how many photos each day has for the activity chart. Pure: it takes the sorted
 // list views/ProgressPhotos.jsx progressPhotosOf() makes ({ d, key, ... }, newest first).
 import { daysApart } from './photo-compare.js'
+import { monthKey } from './calendar.ts'
 
 /**
  * What the line on top says: null with no photos; { kind: 'today' }, { kind: 'yesterday' } or
@@ -16,11 +17,11 @@ export function photoNudge(photos, today) {
   return days === 1 ? { kind: 'yesterday' } : { kind: 'ago', days }
 }
 
-/** The photos cut into months, newest first: [{ month: 'YYYY-MM', items }]. Keeps the order given. */
+/** The photos cut into months, newest first: [{ month, items }], `month` a key of lib/calendar.ts. Keeps the order given. */
 export function monthGroups(photos) {
   const out = []
   for (const p of photos || []) {
-    const month = String(p.d || '').slice(0, 7)
+    const month = p.d ? monthKey(String(p.d)) : ''
     const last = out[out.length - 1]
     if (last && last.month === month) last.items.push(p)
     else out.push({ month, items: [p] })

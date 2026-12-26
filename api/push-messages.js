@@ -42,6 +42,14 @@ const COPY = {
     dayRoutineSuffix: 'tänään',
     dayBody: 'Se on suunnitelmassasi. Mennään 💪',
   },
+  fa: {
+    restTitle: 'استراحت تمام شد 💪',
+    restBody: 'وقت ست بعدی است.',
+    testBody: 'اعلان آزمایشی ✅ هشدارها این شکلی‌اند.',
+    dayFallbackTitle: 'امروز تمرین دارید',
+    dayRoutineSuffix: 'برای امروز',
+    dayBody: 'در برنامه‌تان است. شروع کنیم 💪',
+  },
 };
 
 const copyFor = lang => COPY[lang] || COPY.en;

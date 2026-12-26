@@ -1,0 +1,9 @@
+/* Written by ios/ci/voice-strings.mjs: change it there. */
+"Start my workout in ${applicationName}" = "Start my workout in ${applicationName}";
+"Start a workout with ${applicationName}" = "Start a workout with ${applicationName}";
+"Log my weight in ${applicationName}" = "Log my weight in ${applicationName}";
+"Log a weigh-in in ${applicationName}" = "Log a weigh-in in ${applicationName}";
+"What's my workout today in ${applicationName}" = "What’s my workout today in ${applicationName}";
+"What's planned today in ${applicationName}" = "What’s planned today in ${applicationName}";
+"How's my streak in ${applicationName}" = "How’s my streak in ${applicationName}";
+"What's my ${applicationName} streak" = "What’s my ${applicationName} streak";

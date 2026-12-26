@@ -16,6 +16,7 @@ import Icon from './Icon.jsx'
 import { Button, Segmented, Stepper } from './ui.jsx'
 import { isOn } from '../lib/modules.js'
 import { useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
+import { shamsi } from '../lib/calendar.ts'
 
 const weightOf = (lv, w, unit) => (lv.perBell ? t('{0} each', fmtNum(w)) : fmtNum(w)) + ' ' + unit
 
@@ -85,6 +86,9 @@ export function StrengthLevelsCard({ S }) {
   </div>
 }
 
+// A Shamsi year begins in March of the Gregorian year 621 after it.
+const SHAMSI_YEARS = 621
+
 function AboutYou() {
   const fieldsRef = useRef(null)
   const syncKeyboard = useSheetKeyboard(fieldsRef, true, { reveal: true })
@@ -92,6 +96,8 @@ function AboutYou() {
   const update = useStore(s => s.update)
   const year = new Date().getFullYear()
   const born = Number(S.birthYear) > 0 ? Number(S.birthYear) : null
+  // Kept as a Gregorian year (S.birthYear); asked for as a Shamsi one in Persian.
+  const off = shamsi() ? SHAMSI_YEARS : 0
   return <>
     <h3>{t('About you')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>{t('Only used to grade your strength levels, on this device. Leave it blank if you like.')}</div>
@@ -103,8 +109,8 @@ function AboutYou() {
     <div ref={fieldsRef} className="row kb-lift" style={{ gap: 8 }} onFocus={syncKeyboard}>
       {/* Unset, the stepper offers a starting year in the placeholder grey, so it does not read
           as a saved 1996 above the words "Not set". */}
-      <Stepper ariaLabel={t('Year of birth')} className={born ? '' : 'unset'} value={born ?? year - 30} step={1} min={1920} max={year - 10} decimal={false}
-        onChange={v => update(s => { s.birthYear = Math.round(v) })} />
+      <Stepper ariaLabel={t('Year of birth')} className={born ? '' : 'unset'} value={(born ?? year - 30) - off} step={1} min={1920 - off} max={year - 10 - off} decimal={false}
+        onChange={v => update(s => { s.birthYear = Math.round(v) + off })} />
       {born && <Button size="sm" variant="ghost" icon="xmark" onClick={() => update(s => { delete s.birthYear })}>{t('Clear')}</Button>}
     </div>
     {!born && <div className="small dim about-hint"><Icon name="info" /><span>{t('Not set')}</span></div>}

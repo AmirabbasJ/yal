@@ -17,7 +17,7 @@ import { useRef, useState, useEffect, useLayoutEffect, useCallback, forwardRef, 
 import Icon from './Icon.jsx'
 import { sheetKeyboardInsets } from '../lib/use-sheet-keyboard.js'
 import { NATIVE_KEYBOARD_EVENT } from '../lib/native-keyboard.js'
-import { t, useLang } from '../lib/i18n.js'
+import { t, useLang, getLang } from '../lib/i18n.js'
 import { nameIn } from '../lib/a11y-name.js'
 import { cleanNum } from '../lib/format.ts'
 import { canonicalNumber, localiseNumber } from '../lib/number-input.js'
@@ -26,7 +26,7 @@ import { canonicalNumber, localiseNumber } from '../lib/number-input.js'
 
 // Width of a numeric string in `ch`, for a field sized to its own digits (NumberField's
 // `fit`): with tabular numerals every digit is exactly one ch, a decimal point or comma roughly half.
-export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' || c === ',' ? 0.5 : 1), 0))
+export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' || c === ',' || c === '٫' ? 0.5 : 1), 0))
 
 // Numeric input. A text field with a decimal keypad rather than type="number": that one reports
 // "" for a comma in half the browsers and locales (value snaps to 0), and iOS decimal keypads in
@@ -118,6 +118,20 @@ export function NumberField({ value, onChange, decimal = true, nullable = false,
       {...rest}
     />
   )
+}
+
+// <input type="number"> for the few plain limits that use one. A browser's own takes Latin digits
+// only, so in Persian it is a text field instead: Persian digits on screen, any digits typed, and
+// the handlers still read a Latin e.target.value.
+export function NativeNumber({ value, defaultValue, onChange, onBlur, className, ...rest }) {
+  if (getLang() !== 'fa') return <input type="number" className={className} {...rest} {...(value !== undefined ? { value } : { defaultValue })} onChange={onChange} onBlur={onBlur} />
+  const { min, max, ...attrs } = rest
+  const latin = fn => fn && (e => fn({
+    target: { get value() { return canonicalNumber(e.target.value) }, set value(v) { e.target.value = localiseNumber(v) } },
+  }))
+  return <input {...attrs} type="text" inputMode="numeric" className={className}
+    {...(value !== undefined ? { value: localiseNumber(value) } : { defaultValue: localiseNumber(defaultValue) })}
+    onChange={latin(onChange)} onBlur={latin(onBlur)} />
 }
 
 // forwardRef so callers can focus it or read its value imperatively

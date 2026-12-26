@@ -79,6 +79,7 @@ import { tintCss } from './lib/streak-icons.js'
 import Plan from './views/Plan.jsx'
 import Workout from './views/Workout.jsx'
 import { lazyView as lazyViewOf } from './components/LazyView.jsx'
+import { applyWeekDefault, wantsSaturday } from './lib/week-default.js'
 
 // Screens most sessions never open (the Coach, the admin dashboard, photos, measurements, the
 // balance check) are their own chunks rather than part of the code every start parses: ~200 KB
@@ -145,6 +146,8 @@ function applyPrefs(theme, accent) {
   if (MOBILE) { setSystemBarsLight(de.dataset.theme === 'light'); setSystemAccent(accent) }
 }
 
+// t() keys through names: English in every pack, Persian in lib/fa-extra.ts.
+const OPENROUTER_OK = 'Signed in with OpenRouter. The Coach uses it now.', OPENROUTER_FAILED = 'OpenRouter sign-in failed: {0}'
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
@@ -174,7 +177,7 @@ function Shell() {
   useEffect(() => { if (!ready) return; wireCircuit(); restoreCircuit() }, [ready])
   // Back from "Sign in with OpenRouter" on the admin card (lib/openrouter-signin.js): the code in
   // the address is traded for the key, which becomes the instance's OpenRouter key. Admin only,
-  // English like the rest of the admin card.
+  // English unless the app is Persian-only (lib/fa-extra.ts).
   useEffect(() => {
     if (!user?.admin || MOBILE) return
     import('./lib/openrouter-signin.js').then(async m => {
@@ -186,7 +189,7 @@ function Shell() {
           await api('/api/admin/coach/config', { method: 'POST', body: JSON.stringify({ provider: 'openrouter' }) })
         }
       }).catch(e => ({ ok: false, error: e.message }))
-      useUI.getState().toast(r.ok ? 'Signed in with OpenRouter. The Coach uses it now.' : 'OpenRouter sign-in failed: ' + r.error)
+      useUI.getState().toast(r.ok ? t(OPENROUTER_OK) : t(OPENROUTER_FAILED, r.error))
       navigate('/admin', { replace: true })
     }).catch(() => {})
   }, [user?.admin])
@@ -248,6 +251,9 @@ function Shell() {
   const config = useStore(s => s.config)
   const lang = effectiveLang(S, config)
   useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? true, S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
+  // A Persian profile's week starts on Saturday until its owner says otherwise (lib/week-default.js).
+  const saturday = ready && wantsSaturday(S, lang)
+  useEffect(() => { if (saturday) useStore.getState().update(applyWeekDefault) }, [saturday])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   // The profile's weight step (Settings → Weight step, lib/weight-step.js) stands in for each lift's
   // default step. Set while the shell renders, before the screens under it work out a step, and

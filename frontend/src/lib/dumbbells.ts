@@ -37,6 +37,7 @@ import { exerciseOf as exOf, isBodyweightEq, isAssisted } from './exercises.ts'
 import type { Entry, Millis, SetRow, State, WeightUnit, Workout } from '../types/model.ts'
 import type { ExerciseCfg } from '../types/training.ts'
 import type { DbLoad, ExOrId } from '../types/library.ts'
+import { latinDigits } from './digits.ts'
 
 type DbState = Partial<State> | null | undefined
 
@@ -315,7 +316,7 @@ export function stackCountTo(first: unknown, step: unknown, top: unknown): numbe
  * typed along ("20 kg") are ignored. Returns the clean list: sorted, no duplicates, nothing <= 0.
  */
 export function parseWeightList(text: unknown, decimalComma: boolean = false): number[] {
-  let s = String(text || '').replace(/(kg|lbs?)\b/gi, ' ').replace(/[،，、；]/g, ' ')
+  let s = latinDigits(text).replace(/٫/g, '.').replace(/(kg|lbs?)\b|کیلوگرم|کیلو/gi, ' ').replace(/[،，、；]/g, ' ')
   s = decimalComma ? s.replace(/,(?=\s|$)/g, ' ') : s.replace(/,/g, ' ')
   return cleanWeights(s.split(/[\s;]+/).filter(Boolean).map(tok => {
     const n = tok.replace(',', '.')

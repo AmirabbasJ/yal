@@ -5,6 +5,7 @@ import { t, getVersion, exerciseNameSearchText, bindOwnExercise } from './i18n-c
 import { exerciseAliases, aliasSnapshot } from './exercise-aliases.js'
 import type { State, WeightUnit } from '../types/model.ts'
 import type { CatalogueExercise, ExOrId, Exercise } from '../types/library.ts'
+import { latinDigits } from './digits.ts'
 
 // Vite's `import.meta.env`, written out as is so the build and vitest can replace it (a cast around
 // `import.meta` hid it from them). Plain Node has none, hence the guard where ENV is read.
@@ -377,8 +378,8 @@ export const beatsWeight = (idOrEx: AssistedRef, w: number, prev: number): boole
 export const exOr = (id: string): Exercise => EXIDX[id] ||
   { id, n: t('Unknown exercise'), bp: '', tg: '', eq: '', sm: [], st: [], missing: true }
 
-// Normalizes text by lowercasing and stripping diacritics/accents (e.g. "elevação" -> "elevacao")
-export const normalizeStr = (s: string | null | undefined): string => (s || '')
+// Normalizes text by reading every keyboard's digits as Latin, lowercasing and stripping diacritics/accents (e.g. "elevação" -> "elevacao")
+export const normalizeStr = (s: string | null | undefined): string => latinDigits(s)
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()

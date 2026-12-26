@@ -6,6 +6,7 @@
 import { useStore } from '../store/useStore.js'
 import { t, LANGS, INSTR_LANGS, getLang, setLang, baseLang, useLang } from '../lib/i18n.js'
 import { rememberLangPick } from '../lib/default-lang.js'
+import { APP_LANG } from '../lib/app-lang.ts'
 import { openSelectSheet, Button } from './ui.jsx'
 
 /** Settings → Language's choices: every pack by its own name, and a note where instructions stay English. */
@@ -18,6 +19,7 @@ export default function LanguageChip() {
   useLang()
   const S = useStore(s => s.S)
   const cur = getLang()
+  if (APP_LANG) return null   // one language: nothing to pick (lib/app-lang.ts)
   const pick = v => {
     rememberLangPick(v)
     setLang(v, S?.enParens?.[baseLang(v)] ?? true, S?.enOnly?.[baseLang(v)] === true)

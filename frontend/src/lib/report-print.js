@@ -7,7 +7,7 @@ import { EXIDX } from './exercises.ts'
 import { setLabel, sessionSections, workoutVolume, bandCountOf, sessionVolume, countsWarmups, workoutDuration, workoutDay } from './history.ts'
 import { isWarmupRow, hasCompletedWork } from './workout-model.ts'
 import { fmtNum, fmtVol, fmtDur, fmtDate, todayISO, DAYS, weekOrder, weekDayOffset } from './format.ts'
-import { t, tn, dateLocale } from './i18n-core.ts'
+import { t, tn, dateLocale, getLang } from './i18n-core.ts'
 import { speedUnitOf } from './speed.js'
 import { printedName } from './plan-share.js'
 import { esc, printShell, printDocument, probeMarks, paperDate } from './print-doc.js'
@@ -144,7 +144,7 @@ export function calendarSVG(days, ws, { cell = 13, gap = 3 } = {}) {
     const w = days.length * (c + g), h = c + 16
     const cells = days.map((day, i) => {
       const label = new Date(day.d + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'narrow' })
-      return `<rect x="${i * (c + g)}" y="0" width="${c}" height="${c}" rx="4" class="l${day.level}"><title>${esc(day.d)}</title></rect>`
+      return `<rect x="${i * (c + g)}" y="0" width="${c}" height="${c}" rx="4" class="l${day.level}"><title>${esc(getLang() === 'fa' ? fmtDate(day.d, false, true) : day.d)}</title></rect>`
         + `<text x="${i * (c + g) + c / 2}" y="${c + 12}" class="ax" text-anchor="middle">${esc(label)}</text>`
     }).join('')
     return `<svg class="cal" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${cells}</svg>`
@@ -158,7 +158,7 @@ export function calendarSVG(days, ws, { cell = 13, gap = 3 } = {}) {
   const cells = days.map((day, i) => {
     const k = lead + i
     const cx = left + Math.floor(k / 7) * (cell + gap), cy = top + (k % 7) * (cell + gap)
-    return `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2.5" class="l${day.level}"><title>${esc(day.d)}</title></rect>`
+    return `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2.5" class="l${day.level}"><title>${esc(getLang() === 'fa' ? fmtDate(day.d, false, true) : day.d)}</title></rect>`
   }).join('')
   return `<svg class="cal" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${rows}${cells}</svg>`
 }

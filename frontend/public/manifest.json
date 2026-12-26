@@ -1,7 +1,9 @@
 {
   "name": "openGym",
   "short_name": "openGym",
-  "description": "Personal gym & body weight tracker",
+  "description": "دفترچهٔ شخصی تمرین و وزن بدن",
+  "lang": "fa",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

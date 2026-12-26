@@ -1,3 +1,4 @@
+import { rangeLabel } from '../lib/short-labels.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { scrollToTop } from '../lib/scroll-top.js'
 import { useNavigate } from 'react-router-dom'
@@ -28,6 +29,7 @@ import { wrappedYears } from '../lib/wrapped.js'
 import { openWrapped, openMonthStory } from '../lib/wrapped-ui.js'
 import { useStatsPick } from '../lib/stats-pick.ts'
 import DailyFormCard from '../components/DailyFormCard.jsx'
+import { monthKey, todayMonth } from '../lib/calendar.ts'
 import { offeredMonth, monthLabel } from '../lib/month-story.js'
 import { streakInfo } from '../lib/streak.ts'
 import { reportSheet } from '../components/ReportSheet.jsx'
@@ -66,7 +68,7 @@ const SET_COLORS = ['var(--blue)', 'var(--green)', 'var(--orange)', 'var(--purpl
 
 // The date range buttons under Body weight, and since issue #511 under Exercise progress too.
 // In days, 0 = everything; a function because the labels follow the current language.
-const rangeOptions = () => [{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]
+const rangeOptions = () => [{ value: 30, label: rangeLabel('m1') }, { value: 90, label: rangeLabel('m3') }, { value: 365, label: rangeLabel('y1') }, { value: 0, label: t('All') }]
 // Where a range starts, in ms. Worked out once per pick rather than from each render's clock, so
 // the memoised chart arrays below keep their identity (LineChart drops its hover on a new one).
 const rangeStart = days => (days ? Date.now() - days * 86400000 : 0)
@@ -291,7 +293,7 @@ function MusclesCard({ S, planFocus = false }) {
       value={<><b>{fmtNum(r.v)}</b>{r.range && <span className="sbar-of"> / {r.range[0]}–{r.range[1]}</span>}</>}
       ariaLabel={label.join(', ')} />
   }
-  const periodOpts = [{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]
+  const periodOpts = [{ value: 7, label: t('Week') }, { value: 30, label: rangeLabel('d30') }, { value: 90, label: rangeLabel('d90') }, { value: 0, label: t('All') }]
 
   return <div className="card muscles-card" id="weekly-volume" data-tour="stats-body" data-muscles>
     <h2>{t('Muscles')}</h2>
@@ -465,7 +467,7 @@ function EffortCard({ S }) {
   return <div className="card effort-card">
     <h2>{t('Effort')} <span className="dim">· {t('how close to failure')}{estimated ? ' · ' + t('estimated') : ''}</span></h2>
     <Segmented className="seg-range" of={t('Effort')} value={win} onChange={setWin}
-      options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
+      options={[{ value: 30, label: rangeLabel('d30') }, { value: 90, label: rangeLabel('d90') }, { value: 365, label: rangeLabel('y1') }, { value: 0, label: t('All') }]} />
     {sum.rated === 0 && sum.est === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
       {/* One figure leads (the average); the share of hard sets is its sentence, in ink, not a
           second headline in yellow competing with it. */}
@@ -640,7 +642,7 @@ export default function Stats() {
   const bw30 = S.bodyweight.filter(b => weighInAt(b) > now - 30 * 86400000)
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
   const workouts = S.workouts
-  const monthW = workouts.filter(w => workoutDay(w)?.slice(0, 7) === todayISO().slice(0, 7)).length
+  const monthW = workouts.filter(w => workoutDay(w) && monthKey(workoutDay(w)) === todayMonth()).length
   const lifetime = lifetimeVolume(S)
   const totals = useMemo(() => lifetimeTotals(S), [S.workouts]) // eslint-disable-line react-hooks/exhaustive-deps
   const likeness = likenessOf(S.unit === 'lb' ? lifetime * LB_KG : lifetime)
@@ -946,7 +948,7 @@ export default function Stats() {
     // Every note in one feed (views/Journal.jsx): workouts, sets, exercises, check-ins, days off.
     keep('journal') && <Row key="j" title={t('Journal')} subtitle={t('Every note you wrote, in one place.')} accessory="chevron" className="stats-link" onClick={() => nav('/journal')} />,
     keep('tools') && <Row key="t" title={t('Tools')} subtitle={t('1RM table, RPE load, DOTS, BMI, body fat, pace.')} accessory="chevron" className="stats-link" onClick={() => nav('/tools')} />,
-    keep('month') && storyMonth && <Row key="month" title={t('Your month')} value={storyMonth === todayISO().slice(0, 7) ? t('So far') : monthLabel(storyMonth)} accessory="chevron"
+    keep('month') && storyMonth && <Row key="month" title={t('Your month')} value={storyMonth === todayMonth() ? t('So far') : monthLabel(storyMonth)} accessory="chevron"
       className="stats-link month-story" onClick={() => openMonthStory(storyMonth)} />,
     ...(keep('year') ? wrapped : []).map(y => <Row key={y} title={t('Your year')} value={y === thisYear ? t('So far') : String(y)} accessory="chevron"
       className="stats-link" onClick={() => openWrapped(y)} />),

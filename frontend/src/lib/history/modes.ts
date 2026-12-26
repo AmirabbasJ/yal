@@ -1,5 +1,6 @@
 // How a planned exercise is logged: its mode (reps, time, cardio, distance), the bodyweight and
 // per-side flags on top of it, and the duration and distance formats its lines use.
+import { locDigits } from '../i18n-core.ts'
 import { fmtNum } from '../format.ts'
 import { isCardio, isBodyweightEq } from '../exercises.ts'
 import type { SetMode } from '../../types/model.ts'
@@ -71,5 +72,5 @@ export function fmtMetres(m: unknown): string {
 
 export function fmtSec(sec: unknown): string {
   const n = Math.max(0, Math.round(Number(sec) || 0))
-  return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
+  return locDigits(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'))
 }

@@ -6,16 +6,18 @@
 // server's RP_ID), so auth here is a short one-time code redeemed from an already signed-in
 // browser tab (Settings → "Pair the mobile app") for a bearer token — see api/server.js's
 // /api/pair/create + /api/pair/redeem.
+import { t } from './i18n-core.ts'
 import { pairRedeem, setRemoteAuth } from './api.js'
 import { phoneSignIn } from './oidc-app.js'
 import { loadRemoteFile, saveRemoteFile } from './mobile.js'
 import { clearCfAccess } from './cf-access.js'
+import { latinDigits } from './digits.ts'
 
 // Accepts what someone actually types: bare host, no scheme, trailing slash, stray whitespace.
 // Defaults to https:// (self-hosting docs already push for HTTPS; the one exception, localhost,
 // still parses fine without a scheme). Returns null for anything that isn't a usable URL at all.
 export function normalizeServerUrl(raw) {
-  const s = String(raw || '').trim()
+  const s = latinDigits(raw || '').trim()
   if (!s) return null
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s
   try {
@@ -49,11 +51,14 @@ export async function renewToken(remote, token) {
   await saveRemoteFile({ ...remote, token })
 }
 
+// English in every language that can be picked; the Persian-only app has words (lib/fa-extra.ts).
+const BAD_ADDRESS = 'Enter a valid server address'
+
 // Redeems the pairing code, wires api.js at the resolved base, and persists the connection so
 // boot() can restore it on the next launch.
 export async function connect(rawUrl, code) {
   const base = normalizeServerUrl(rawUrl)
-  if (!base) throw new Error('Enter a valid server address')
+  if (!base) throw new Error(t(BAD_ADDRESS))
   const { token, user } = await pairRedeem(base, String(code || '').trim())
   setRemoteAuth(base, token)
   await saveRemoteFile({ mode: 'remote', base, token, user })
@@ -63,7 +68,7 @@ export async function connect(rawUrl, code) {
 // The same, through the server's identity provider instead of a pairing code (lib/oidc-app.js).
 export async function connectWithProvider(rawUrl, label, signIn = phoneSignIn) {
   const base = normalizeServerUrl(rawUrl)
-  if (!base) throw new Error('Enter a valid server address')
+  if (!base) throw new Error(t(BAD_ADDRESS))
   const { token, user } = await signIn(base, label)
   setRemoteAuth(base, token)
   await saveRemoteFile({ mode: 'remote', base, token, user })

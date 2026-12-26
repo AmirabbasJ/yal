@@ -126,7 +126,7 @@ export function liveNeeds (S) {
   return { G, sx: sessionDetails(G), room: detailRoom(G) }
 }
 
-const secText = sec => { const n = Math.max(0, Math.round(num(Number(sec)) || 0)); return n < 60 ? `${n} s` : fmtSec(n) }
+const secText = sec => { const n = Math.max(0, Math.round(num(Number(sec)) || 0)); return n < 60 ? `${fmtNum(n)} s` : fmtSec(n) }
 function setView (S, A, { entryIdx, setIdx, restAfter, unit }, needs = null, withAdj = false) {
   const e = A.entries[entryIdx]
   const s = e.sets[setIdx]

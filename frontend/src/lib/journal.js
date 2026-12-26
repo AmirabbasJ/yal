@@ -20,6 +20,7 @@ import { dayNoteOf, DAY_NOTE_LABEL } from './day-notes.js'
 import { recoverySessionsOf, RECOVERY_LABEL } from './recovery-sessions.js'
 import { workoutMediaOf } from './media-refs.js'
 import { gymsOf, activeGym } from './gym-inventory.ts'
+import { latinDigits } from './digits.ts'
 
 // In the order the filter offers them. Labels are English source strings.
 export const NOTE_KINDS = ['workout', 'exercise', 'set', 'standing', 'tip', 'gym', 'body', 'day', 'recovery']
@@ -120,7 +121,7 @@ export function normFilter(f) {
 export const filterIsEmpty = f => Object.keys(normFilter(f)).length === 0
 
 // Case and accent blind, so "presion" finds "presión".
-const fold = s => String(s || '').toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const fold = s => latinDigits(s || '').toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 /**
  * The notes `filter` lets through. A date range keeps only dated notes, since an always-on note has

@@ -8,6 +8,10 @@ describe('adminSentence', () => {
     _setLangState('en', {}, null, null)
     expect(adminSentence(['23 events', false, 'without IP addresses'])).toBe('23 events, without IP addresses.')
   })
+  it('uses the Persian comma in Persian', () => {
+    _setLangState('fa', {}, null, null)
+    expect(adminSentence(['23 رویداد', 'بدون نشانی IP'])).toBe('23 رویداد، بدون نشانی IP.')
+  })
   it('uses full-width punctuation in Chinese', () => {
     _setLangState('zh', {}, null, null)
     expect(adminSentence(['23 个事件', '保留 90 天'])).toBe('23 个事件，保留 90 天。')

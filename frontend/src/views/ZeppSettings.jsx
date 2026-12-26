@@ -91,11 +91,11 @@ export default function ZeppSettingsPage ({ api = { relayLinks, relayPairCode, r
       <Row icon="watch" iconTint="var(--orange)" title={t('Pair a watch')} accessory="chevron" onClick={busy ? undefined : newCode} />
     </Section>
     {pair && <Section title={t('Pairing code')} footer={t('In the Zepp app, open the openGym watch app’s settings and type in this address and code. The code lasts ten minutes.')}>
-      <Row icon="globe" iconTint="var(--blue)" title={t('Server address')} subtitle={<span className="zepp-copyable">{address}</span>}>
+      <Row icon="globe" iconTint="var(--blue)" title={t('Server address')} subtitle={<span className="zepp-copyable" translate="no">{address}</span>}>
         <Button size="sm" variant="tinted" icon="copy" aria-label={t('Copy address')} title={t('Copy address')} onClick={() => copy(address)} />
       </Row>
       <Row icon="key" iconTint="var(--green)" title={t('Pairing code')}>
-        <span className="lrow-v zepp-copyable" style={{ fontSize: 'var(--fs-title2)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.04em' }} data-testid="zepp-code">{pair.code}</span>
+        <span className="lrow-v zepp-copyable" style={{ fontSize: 'var(--fs-title2)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.04em' }} data-testid="zepp-code" translate="no">{pair.code}</span>
         <Button size="sm" variant="tinted" icon="copy" aria-label={t('Copy code')} title={t('Copy code')} onClick={() => copy(pair.code)} />
       </Row>
     </Section>}

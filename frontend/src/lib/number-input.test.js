@@ -1,3 +1,4 @@
+import { persianDigits } from './digits.ts'
 import { afterEach, describe, expect, it } from 'vitest'
 import { _setLangState, DATE_LOCALES } from './i18n-core.ts'
 import { fmtNum } from './format.ts'
@@ -18,13 +19,14 @@ describe('the separator a number field shows', () => {
     ['en', '.'], ['de', ','], ['ru', ','], ['fr', ','], ['uk', ','], ['pt-BR', ','], ['sv', ','],
     // Swiss German writes 72.5; Arabic, Persian and Bengali run on Latin digits with a point in
     // the app's text (the nu-latn locales in DATE_LOCALES), so their fields stay as they were.
-    ['de-CH', '.'], ['ar', '.'], ['fa', '.'], ['bn', '.'], ['hi', '.'], ['zh', '.'],
+    ['de-CH', '.'], ['ar', '.'], ['fa', '٫'], ['bn', '.'], ['hi', '.'], ['zh', '.'],
   ])('%s uses "%s"', (lang, sep) => {
     _setLangState(lang, {}, null, null)
     expect(decimalSeparator()).toBe(sep)
-    expect(localiseNumber('72.5')).toBe('72' + sep + '5')
-    expect(localiseNumber('33.')).toBe('33' + sep)
-    expect(localiseNumber('80')).toBe('80')
+    const n = s => (lang === 'fa' ? persianDigits(s) : s)
+    expect(localiseNumber('72.5')).toBe(n('72' + sep + '5'))
+    expect(localiseNumber('33.')).toBe(n('33' + sep))
+    expect(localiseNumber('80')).toBe(n('80'))
   })
 
   it('never puts a grouping sign into a field, and leaves anything that is not a number alone', () => {

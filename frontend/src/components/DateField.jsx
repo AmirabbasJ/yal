@@ -5,7 +5,8 @@
 // cells, accent ring on today, month arrows, the profile's first weekday.
 //
 // The value stays an ISO 'YYYY-MM-DD' string, exactly what the native input gave, so callers and
-// saved data do not change. `min` and `max` are ISO strings too; days outside them are disabled.
+// saved data do not change. The months are those of the calendar shown (lib/calendar.ts): Shamsi
+// in Persian. `min` and `max` are ISO strings too; days outside them are disabled.
 //
 //   <DateField value={date} max={todayISO()} onChange={setDate} label={t('Date')} />
 //   <DateField compact ... />   inside a Row, in place of <input type="date" className="timef">
@@ -13,25 +14,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { fmtDate, todayISO, DAYS, MONTHS, MONTHS_LONG, weekOrder, weekStartOf, weekDayOffset } from '../lib/format.ts'
+import { fmtDate, todayISO, isoOf, DAYS, weekOrder, weekStartOf, weekDayOffset } from '../lib/format.ts'
+import { addMonths, dayIn, monthKey, monthLength, monthName, monthsOfYear, monthTitle, shiftMonth, yearText } from '../lib/calendar.ts'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
-const pad = n => String(n).padStart(2, '0')
-const isoOf = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d)
-const monthKey = (y, m) => y + '-' + pad(m + 1)
 // Day arithmetic at local noon, so a DST switch can never move it to the day before.
 const addDays = (iso, n) => {
   const d = new Date(iso + 'T12:00:00')
   d.setDate(d.getDate() + n)
-  return isoOf(d.getFullYear(), d.getMonth(), d.getDate())
-}
-const addMonths = (iso, n) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  const first = new Date(y, m - 1 + n, 1, 12)
-  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  return isoOf(first.getFullYear(), first.getMonth(), Math.min(d, last))
+  return isoOf(d)
 }
 const clamp = (iso, min, max) => (min && iso < min ? min : max && iso > max ? max : iso)
 
@@ -39,14 +32,14 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
   const ws = weekStartOf(useStore(s => s.S))
   const today = todayISO()
   const start = clamp(ISO.test(value || '') ? value : today, min, max)
-  const [cur, setCur] = useState(() => ({ y: +start.slice(0, 4), m: +start.slice(5, 7) - 1 }))
+  const [cur, setCur] = useState(() => monthKey(start))   // the month on screen, a key of lib/calendar.ts
   const [view, setView] = useState('days')
   const [focusIso, setFocusIso] = useState(start)
   const grid = useRef(null)
   const moveFocus = useRef(true)
-  const { y, m } = cur
-  const minM = min ? min.slice(0, 7) : null, maxM = max ? max.slice(0, 7) : null
-  const outM = (yy, mm) => (minM && monthKey(yy, mm) < minM) || (maxM && monthKey(yy, mm) > maxM)
+  const y = +cur.slice(0, 4)
+  const minM = min ? monthKey(min) : null, maxM = max ? monthKey(max) : null
+  const outM = key => (minM && key < minM) || (maxM && key > maxM)
   const outD = iso => (min && iso < min) || (max && iso > max)
 
   // The day that keyboard focus lands on: the picked one, or the 1st (in range) of a month
@@ -55,14 +48,12 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
     if (!moveFocus.current || view !== 'days') return
     moveFocus.current = false
     grid.current?.querySelector('[data-iso="' + focusIso + '"]')?.focus()
-  }, [focusIso, view, y, m])
+  }, [focusIso, view, cur])
 
   const pick = iso => { if (outD(iso)) return; close(); onPick(iso) }
-  const showMonth = (yy, mm) => {
-    const d = new Date(yy, mm, 1, 12)
-    const ny = d.getFullYear(), nm = d.getMonth()
-    setCur({ y: ny, m: nm })
-    setFocusIso(clamp(focusIso.slice(0, 7) === monthKey(ny, nm) ? focusIso : isoOf(ny, nm, 1), min, max))
+  const showMonth = key => {
+    setCur(key)
+    setFocusIso(clamp(monthKey(focusIso) === key ? focusIso : dayIn(key, 1), min, max))
   }
   const onKey = e => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
@@ -77,7 +68,7 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
     next = clamp(next, min, max)
     moveFocus.current = true
     setFocusIso(next)
-    if (next.slice(0, 7) !== monthKey(y, m)) setCur({ y: +next.slice(0, 4), m: +next.slice(5, 7) - 1 })
+    if (monthKey(next) !== cur) setCur(monthKey(next))
   }
 
   const head = (prevLabel, nextLabel, onPrev, onNext, prevOff, nextOff, title, titleLabel, onTitle) =>
@@ -93,23 +84,24 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
   let body
   if (view === 'months') {
     body = <>
-      {head(t('Previous year'), t('Next year'), () => setCur({ y: y - 1, m }), () => setCur({ y: y + 1, m }),
+      {head(t('Previous year'), t('Next year'), () => setCur(shiftMonth(cur, -12)), () => setCur(shiftMonth(cur, 12)),
         !!minM && String(y - 1) < minM.slice(0, 4), !!maxM && String(y + 1) > maxM.slice(0, 4),
-        String(y), t('Pick a day'), () => { moveFocus.current = true; setView('days') })}
-      <div className="datep-months" role="group" aria-label={String(y)} data-year={y}>
-        {MONTHS.map((short, i) => <button type="button" key={short} data-month={i}
-          className={'cal-d datep-m' + (i === m ? ' sel' : '') + (monthKey(y, i) === today.slice(0, 7) ? ' today' : '')}
-          disabled={outM(y, i)} aria-label={t(MONTHS_LONG[i]) + ' ' + y} aria-pressed={i === m}
-          onClick={() => { moveFocus.current = true; showMonth(y, i); setView('days') }}>{t(short)}</button>)}
+        yearText(y), t('Pick a day'), () => { moveFocus.current = true; setView('days') })}
+      <div className="datep-months" role="group" aria-label={yearText(y)} data-year={y}>
+        {monthsOfYear(y).map((key, i) => <button type="button" key={key.slice(5)} data-month={i}
+          className={'cal-d datep-m' + (key === cur ? ' sel' : '') + (key === monthKey(today) ? ' today' : '')}
+          disabled={outM(key)} aria-label={monthTitle(key)} aria-pressed={key === cur}
+          onClick={() => { moveFocus.current = true; showMonth(key); setView('days') }}>{monthName(key, true)}</button>)}
       </div>
     </>
   } else {
-    const offset = weekDayOffset(new Date(y, m, 1).getDay(), ws)
-    const daysIn = new Date(y, m + 1, 0).getDate()
+    const offset = weekDayOffset(new Date(dayIn(cur, 1) + 'T12:00:00').getDay(), ws)
+    const daysIn = monthLength(cur)
+    const prev = shiftMonth(cur, -1), next = shiftMonth(cur, 1)
     const cells = []
     for (let i = 0; i < offset; i++) cells.push(<div key={'e' + i} />)
     for (let d = 1; d <= daysIn; d++) {
-      const iso = isoOf(y, m, d)
+      const iso = dayIn(cur, d)
       const sel = iso === value
       cells.push(<button type="button" key={iso} data-iso={iso}
         className={'cal-d' + (sel ? ' sel' : '') + (iso === today ? ' today' : '')}
@@ -118,10 +110,10 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
         onFocus={() => setFocusIso(iso)} onClick={() => pick(iso)}><span>{d}</span></button>)
     }
     body = <>
-      {head(t('Previous month'), t('Next month'), () => { moveFocus.current = false; showMonth(y, m - 1) }, () => { moveFocus.current = false; showMonth(y, m + 1) },
-        outM(y, m - 1), outM(y, m + 1),
-        t(MONTHS_LONG[m]) + ' ' + y, t('Pick a month'), () => setView('months'))}
-      <div className="cal-grid datep-grid" role="group" aria-label={t(MONTHS_LONG[m]) + ' ' + y} ref={grid} onKeyDown={onKey}>
+      {head(t('Previous month'), t('Next month'), () => { moveFocus.current = false; showMonth(prev) }, () => { moveFocus.current = false; showMonth(next) },
+        outM(prev), outM(next),
+        monthTitle(cur), t('Pick a month'), () => setView('months'))}
+      <div className="cal-grid datep-grid" role="group" aria-label={monthTitle(cur)} ref={grid} onKeyDown={onKey}>
         {weekOrder(ws).map(d => <div key={d} className="cal-h" aria-hidden="true">{t(DAYS[d])}</div>)}
         {cells}
       </div>

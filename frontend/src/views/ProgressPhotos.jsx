@@ -28,6 +28,7 @@ import { photoDateOfFile } from '../lib/photo-date.js'
 import { photoNudge, monthGroups, photoCounts } from '../lib/photo-gallery.js'
 import { byDate, COMPARE_MAX } from '../lib/photo-compare.js'
 import { dateLocale } from '../lib/i18n-core.ts'
+import { monthTitle, shamsi } from '../lib/calendar.ts'
 import { sameWorkout } from '../lib/workout-date.ts'
 import { syncMedia } from '../lib/media-sync.js'
 import { useMediaPicker } from '../components/CustomMediaField.jsx'
@@ -220,7 +221,8 @@ export function AddPhotosSheet({ items, close, save }) {
   </>
 }
 
-const monthTitle = month => {
+const photoMonth = month => {
+  if (shamsi() && month) return monthTitle(month)
   const d = new Date(month + '-15T12:00:00')
   if (Number.isNaN(d.getTime())) return month
   try { return new Intl.DateTimeFormat(dateLocale(), { month: 'long', year: 'numeric' }).format(d) } catch { return month }
@@ -341,7 +343,7 @@ export default function ProgressPhotos() {
         </div>
       : <div ref={listRef}>{months.map(g => (
         <section key={g.month} className="pp-month">
-          <h4 className="sec">{monthTitle(g.month)}</h4>
+          <h4 className="sec">{photoMonth(g.month)}</h4>
           <div className="pp-grid">
             {g.items.map(p => {
               const at = picked.indexOf(p.key)

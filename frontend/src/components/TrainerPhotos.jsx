@@ -44,7 +44,7 @@ function Thumb({ p, memberId, onOpen }) {
   const label = t('Photo from {0}', fmtDate(p.d))
   return <button className={'tr-ph' + (url ? ' in' : '')} onClick={() => url && onOpen(p)} disabled={!url} aria-label={label}>
     {url ? <img src={url} alt="" draggable="false" /> : failed ? <Icon name="image" /> : null}
-    <span className="tr-ph-d" aria-hidden="true">{fmtDate(p.d).replace(/\s\d{4}$/, '')}</span>
+    <span className="tr-ph-d" aria-hidden="true">{fmtDate(p.d).replace(/\s[\d۰-۹]{4}$/, '')}</span>
   </button>
 }
 

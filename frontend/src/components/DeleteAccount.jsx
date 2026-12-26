@@ -18,6 +18,7 @@ import { MOBILE } from '../lib/mobile.js'
 import { deviceLock, confirmDeviceOwner } from '../lib/device-auth.js'
 import { passwordError, ProveOwner } from './PasswordAuth.jsx'
 import { Row, Button } from './ui.jsx'
+import { latinDigits } from '../lib/digits.ts'
 
 const errStyle = { color: 'var(--red)', marginTop: 10 }
 
@@ -42,7 +43,7 @@ export function DeleteAccountSheet({ close, exportBackup, exportBackupZip, hasMe
   const [err, setErr] = useState(null)
   const ref = useRef(null)
   const name = user?.name || ''
-  const match = !!name && typed.trim() === name
+  const match = !!name && (typed.trim() === name || latinDigits(typed.trim()) === latinDigits(name))
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
   // Read as the sheet opens, so the proof step is ready by the time the name is typed.
   useEffect(() => { api('/api/account/passkeys').then(setProofs).catch(e => setErr(deleteAccountError(e))) }, [])

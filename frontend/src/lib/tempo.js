@@ -12,6 +12,7 @@
 // an older app that does not know the field keeps it untouched (it rides along in the target).
 //
 // Pure: the workout screen reads it, the tempo guide plays it (components/TempoGuide.jsx).
+import { latinDigits } from './digits.ts'
 
 export const PHASES = ['down', 'bottom', 'up', 'top']
 // What a phase is called on screen and how it sounds: the lowering low, the lift high, the two
@@ -27,7 +28,7 @@ const DIGIT = /^(?:[0-9]|x)$/i
 /** "3110", "3/1/1/0", "3 1 1 0", "3-1-x-0" → "3-1-X-0"; null for anything that is not a tempo. */
 export function normalizeTempo(raw) {
   if (raw == null) return null
-  let s = String(raw).trim()
+  let s = latinDigits(raw).trim()
   if (!s) return null
   let parts
   if (/^[0-9xX]{4}$/.test(s)) parts = s.split('')

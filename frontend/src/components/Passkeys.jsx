@@ -8,6 +8,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
 import { dateLocale } from '../lib/i18n-core.ts'
+import { isoOf, todayISO, yearOf } from '../lib/format.ts'
 import { api, webauthnOK, createPasskey } from '../lib/api.js'
 import { copyText } from '../lib/clipboard.js'
 import { deviceLinkUrl, deviceLabel } from '../lib/device-link.js'
@@ -16,6 +17,7 @@ import { passwordError, notReached, useAgainOnceReached, ProveOwner } from './Pa
 import QrCanvas from './QrCanvas.jsx'
 import { MOBILE } from '../lib/mobile.js'
 import { Row, Button } from './ui.jsx'
+import { latinDigits } from '../lib/digits.ts'
 
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
@@ -32,7 +34,7 @@ const CHALLENGE_FRESH_MS = 4 * 60000
 // The year only when it is not this one, so "Added … · Last used …" fits on one line.
 const when = iso => {
   const d = new Date(iso)
-  const year = d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}
+  const year = yearOf(isoOf(d)) !== yearOf(todayISO()) ? { year: 'numeric' } : {}
   try { return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', ...year }) }
   catch { return '' }
 }
@@ -242,7 +244,7 @@ export function DeviceLinkSheet({ close }) {
       </div>
       <div className="ci-qr-plate" style={{ width: 'fit-content', margin: '0 auto 14px' }}><QrCanvas value={url} size={200} /></div>
       {/* Read out or typed character by character: left to right in every language. */}
-      <div className="card" dir="ltr" style={{ textAlign: 'center', fontSize: '1.5rem', fontWeight: 700, letterSpacing: '.12em', padding: '14px 0' }}>{link.code}</div>
+      <div className="card" dir="ltr" style={{ textAlign: 'center', fontSize: '1.5rem', fontWeight: 700, letterSpacing: '.12em', padding: '14px 0' }} translate="no">{link.code}</div>
       <div style={{ height: 12 }} />
       <Button icon="copy" onClick={copy}>{t('Copy link')}</Button>
     </>}
@@ -287,7 +289,7 @@ export function PairSheet({ close }) {
         {t('On the openGym app, choose “Connect to my server”, then enter this address and the code below. It expires in 5 minutes.')}
       </div>
       {/* Read out or typed character by character: left to right in every language. */}
-      <div className="card" dir="ltr" style={{ textAlign: 'center', fontSize: '1.875rem', fontWeight: 700, letterSpacing: '.16em', padding: '18px 0' }}>{pair.code}</div>
+      <div className="card" dir="ltr" style={{ textAlign: 'center', fontSize: '1.875rem', fontWeight: 700, letterSpacing: '.16em', padding: '18px 0' }} translate="no">{pair.code}</div>
     </>}
     <div style={{ height: 12 }} />
     <Button onClick={close}>{t('Done')}</Button>
@@ -384,7 +386,7 @@ export function DeviceLinkRedeemSheet({ close }) {
     </div>}
     <form onSubmit={submit} noValidate>
       <input ref={ref} className="input" name="device-code" autoComplete="one-time-code" placeholder={t('Code from your other device')} maxLength={20}
-        value={code} onChange={e => setCode(e.target.value.toUpperCase())} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+        value={code} onChange={e => setCode(latinDigits(e.target.value).toUpperCase())} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
         dir="ltr" style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
       {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
       <div style={{ height: 12 }} />

@@ -19,7 +19,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const IOS_OUT = join(here, '..', 'App', 'App')
 const ANDROID_RES = join(here, '..', '..', 'android', 'app', 'src', 'main', 'res')
 
-export const LPROJ = ['de', 'fr', 'es', 'it', 'pt-PT', 'pt-BR', 'pl', 'hu', 'tr', 'ru', 'uk', 'ar', 'hi', 'bn', 'th', 'ko', 'zh-Hans', 'zh-Hant', 'sv', 'fi']
+export const LPROJ = ['de', 'fr', 'es', 'it', 'pt-PT', 'pt-BR', 'pl', 'hu', 'tr', 'ru', 'uk', 'ar', 'hi', 'bn', 'th', 'ko', 'zh-Hans', 'zh-Hant', 'sv', 'fi', 'fa']
 // The page's locale (src/locales/<x>.js) for each .lproj.
 export const PAGE_LOCALE = { 'pt-PT': 'pt', 'zh-Hans': 'zh', 'zh-Hant': 'zh-TW' }
 // Android's resource folder for each .lproj.
@@ -287,6 +287,35 @@ export const STRINGS = {
   },
 }
 
+// Persian. Siri does not speak it, so the phrases stay the English ones Siri does listen for, as
+// Settings shows them (src/locales/fa.js); the names and the answers are translated.
+for (const k of Object.keys(PHRASES)) PHRASES[k].fa = k.replace("'", '’')
+for (const [k, v] of Object.entries({
+  "Start workout": "شروع تمرین",
+  "Starts today’s planned workout, or opens the one already running.": "تمرین برنامه‌ریزی‌شده امروز را شروع می‌کند، یا تمرین در حال اجرا را باز می‌کند.",
+  "Log weight": "ثبت وزن",
+  "Logs your body weight without opening openGym.": "وزن بدنتان را بدون باز کردن openGym ثبت می‌کند.",
+  "Weight": "وزن",
+  "What’s your weight?": "وزنتان چقدر است؟",
+  "Today’s workout": "تمرین امروز",
+  "Tells you what’s planned for today.": "می‌گوید برای امروز چه برنامه‌ای دارید.",
+  "Week streak": "هفته‌های پیاپی",
+  "Tells you how many weeks in a row you trained.": "می‌گوید چند هفته پشت سر هم تمرین کرده‌اید.",
+  "Open openGym once, then ask me again.": "یک بار openGym را باز کنید، بعد دوباره از من بپرسید.",
+  "You’re in the middle of %@.": "الان وسط %@ هستید.",
+  "You’re in the middle of a workout.": "الان وسط یک تمرین هستید.",
+  "Your workout": "تمرین شما",
+  "%@ is done for today. Nice work.": "%@ برای امروز تمام شد. آفرین.",
+  "Today: %@.": "امروز: %@.",
+  "Rest day today. Next up: %@ on %@.": "امروز روز استراحت است. بعدی: %@، %@.",
+  "Nothing planned today.": "امروز برنامه‌ای ندارید.",
+  "No streak yet. One workout this week starts one.": "هنوز هفته پیاپی ندارید. یک تمرین در این هفته آن را شروع می‌کند.",
+  "Week streak: %d. This week already counts.": "هفته‌های پیاپی: %d. این هفته هم حساب شده است.",
+  "Week streak: %d. One workout this week keeps it going.": "هفته‌های پیاپی: %d. یک تمرین در این هفته آن را ادامه می‌دهد.",
+  "That doesn’t sound like a weight. Try again?": "این شبیه وزن نیست. دوباره امتحان کنید؟",
+  "Logged %@.": "%@ ثبت شد.",
+})) STRINGS[k].fa = v
+
 // The long-press shortcuts (res/xml/shortcuts.xml): resource name → English and the words above.
 export const ANDROID = {
   shortcut_start: 'Start workout',
@@ -296,7 +325,7 @@ export const ANDROID = {
 const STATS = {
   de: 'Statistik', fr: 'Stats', es: 'Estadísticas', it: 'Statistiche', 'pt-PT': 'Estatísticas', 'pt-BR': 'Estatísticas', pl: 'Statystyki', hu: 'Statisztika',
   tr: 'İstatistikler', ru: 'Статистика', uk: 'Статистика', ar: 'الإحصاءات', hi: 'आँकड़े', bn: 'স্ট্যাটস', th: 'สถิติ', ko: '통계', 'zh-Hans': '统计', 'zh-Hant': '統計', sv: 'Statistik',
-  fi: 'Tilastot',
+  fi: 'Tilastot', fa: 'آمار',
 }
 const androidWord = (key, lang) => (key === 'Stats' ? STATS[lang] : STRINGS[key][lang])
 

@@ -1,6 +1,7 @@
 // Formatting + date helpers (ported from the vanilla app, unit taken from the store where needed).
 import { dateLocale, getLang, t, tn, exerciseNameFor, exerciseNameClass } from './i18n-core.ts'
 import { isoRun } from './bidi.js'
+import { toJalali } from './jalali.ts'
 import type { ISODate, Millis, State } from '../types/model.ts'
 import type { ExerciseLike } from '../types/training.ts'
 export const todayISO = (): ISODate => {
@@ -29,13 +30,22 @@ const formatter = <O, F>(Kind: { new (locale: string, options?: O): F; name: str
 const DATE_SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
 const DATE_LONG: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }
 const DATE_SHORT_Y: Intl.DateTimeFormatOptions = { ...DATE_SHORT, year: 'numeric' }
+const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: 'short' }
 const DATE_LONG_Y: Intl.DateTimeFormatOptions = { ...DATE_LONG, year: 'numeric' }
 export function fmtDate(iso: ISODate, long?: boolean, withYear: boolean = false): string {
   const d = new Date(iso + 'T12:00:00')
   const options = long ? (withYear ? DATE_LONG_Y : DATE_LONG) : (withYear ? DATE_SHORT_Y : DATE_SHORT)
   // An unreadable date says "Invalid Date" as it always did; a formatter would throw instead.
   if (Number.isNaN(d.getTime())) return d.toLocaleDateString(dateLocale(), options)
+  // Intl writes a Persian date with its weekday and its year back to front ("۱۴۰۵ مهر ۱۵, چهارشنبه").
+  if (long && withYear && getLang() === 'fa') return formatter(Intl.DateTimeFormat, dateLocale(), WEEKDAY).format(d) + ' ' + fmtDate(iso, false, true)
   return formatter(Intl.DateTimeFormat, dateLocale(), options).format(d)
+}
+const ISO_DAY = /^[12]\d{3}-\d{2}-\d{2}/
+/** The year a day is in, in the calendar shown: a Shamsi year in Persian (lib/calendar.ts has the months). */
+export const yearOf = (iso: ISODate): number => {
+  const y = +iso.slice(0, 4)
+  return getLang() === 'fa' && ISO_DAY.test(iso) ? toJalali(y, +iso.slice(5, 7), +iso.slice(8, 10)).y : y
 }
 export function fmtChatTimestamp(at: Millis | string | Date, now: Millis = Date.now()): string {
   const d = new Date(at)
@@ -48,8 +58,7 @@ export function fmtChatTimestamp(at: Millis | string | Date, now: Millis = Date.
 export function fmtDateRange(from: ISODate | null | undefined, to?: ISODate | null, long?: boolean, now: Date = new Date()): string {
   if (!from) return ''
   const last = to || from
-  const year = String(now.getFullYear())
-  const withYear = from.slice(0, 4) !== last.slice(0, 4) || from.slice(0, 4) !== year
+  const withYear = yearOf(from) !== yearOf(last) || yearOf(from) !== yearOf(isoOf(now))
   return from === last ? fmtDate(from, long, withYear) : fmtDate(from, long, withYear) + ' – ' + fmtDate(last, long, withYear)
 }
 // In the UI language: the Latin h, m and min stood inside Arabic and Ukrainian rows.

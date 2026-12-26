@@ -131,7 +131,7 @@ function CardFace({ card, index, count }) {
       <button className="iconbtn ci-card-btn" style={{ color: 'var(--red)' }} onClick={remove} aria-label={card.label ? t('Remove {0}', said(card.label)) : t('Remove')}><Icon name="trash" /></button>
     </div>
     <div className="ci-qr-plate"><QrCanvas value={card.value} fmt={card.fmt} size={230} /></div>
-    <div className="ci-value">{card.value}</div>
+    <div className="ci-value" translate="no">{card.value}</div>
     {card.typed && <div className="ci-typed">
       <Icon name="info" /><span>{t('Typed in by hand. Give it one test run at the turnstile.')}</span>
       <Button size="xs" variant="plain" aria-label={nameIn(card.label, t('It works'))} onClick={() => update(s => { const c = (s.gymCards || []).find(x => x.id === card.id); if (c) delete c.typed })}>{t('It works')}</Button>
@@ -328,7 +328,7 @@ function TypedCode({ initialFmt, onUse, onCancel }) {
     <div className={'ci-typed-hint' + (hint && r.why !== 'again' ? ' bad' : '')} aria-live="polite">{r.ok ? t('Looks right. Hold it next to your card: same digits, same bars?') : hint}</div>
     {r.ok && <>
       <div className="ci-qr-plate ci-typed-big"><QrCanvas value={r.value} fmt={fmt} size={280} /></div>
-      <div className="ci-value ci-typed-v">{r.value}</div>
+      <div className="ci-value ci-typed-v" translate="no">{r.value}</div>
       <div className="muted small ci-typed-note">{t('Test it at the turnstile once before you count on it.')}</div>
     </>}
     <div className="row ci-typed-act">

@@ -1,5 +1,6 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
 import { t } from './i18n-core.ts'
+import { APP_LANG } from './app-lang.ts'
 import { MOBILE } from './mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch, inAndroidApp } from './capacitor-fetch.js'
@@ -55,7 +56,20 @@ const failure = (message, code, status) => Object.assign(new Error(message), { c
 // what to change. The answer names ORIGIN, so the sentence can too (api/verify-error.js).
 function refusal(status, body) {
   if (body && body.code === 'origin-mismatch') return t('This server only takes changes made at {0}. If you opened openGym at another address, whoever runs the server can set ORIGIN and RP_ID to match it (the self-hosting guide shows how).', String(body.expected || '?'))
-  return (body && body.error) || ('HTTP ' + status)
+  const said = body && body.error
+  // The Persian-only app (lib/app-lang.ts) never shows the server's English: its words for the
+  // message (lib/fa-extra.ts), or a general sentence with the status. `e.data` keeps the original.
+  if (APP_LANG) {
+    const own = typeof said === 'string' ? t(said) : ''
+    return own && own !== said ? own : `${t('Something went wrong on the server.')} (${status})`
+  }
+  return said || ('HTTP ' + status)
+}
+// The same for a request that never got an answer: the browser's own words for it are English
+// ("Failed to fetch"). The error stays the TypeError it was, so whoever looks at its kind still can.
+function unreachable(e) {
+  if (APP_LANG && e?.name === 'TypeError' && e.status == null) { try { e.message = t('Could not reach your server') } catch { /* read-only: as it came */ } }
+  return e
 }
 
 export async function api(path, opts) {
@@ -109,6 +123,7 @@ async function transport(url, opts) {
   try {
     return await fetch(url, gzip ? await gzipInit(init) : init)
   } catch (e) {
+    unreachable(e)
     if (!origin || e?.name === 'AbortError' || init?.signal?.aborted || !(await inAndroidApp())) throw e
     let r
     try { r = await nativeFetch(url, init) } catch { throw e }   // unreachable both ways: the WebView's error explains it
@@ -477,6 +492,8 @@ export function passkeyError(e, fallback) {
     case 'challenge-expired': return t('That took a little too long. Give it another go.')
     case 'origin-mismatch': return refusal(e.status, e.data)
   }
+  // A browser's own passkey error (a DOMException) is English whatever the app speaks.
+  if (APP_LANG && e?.status == null && e?.name && e.name !== 'Error' && e.name !== 'TypeError') return fallback
   return e?.message || fallback
 }
 export async function passkeyRegister(name, code) {

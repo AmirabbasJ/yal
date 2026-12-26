@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'App', 'OpenGymWidgets')
-const LPROJ = ['de', 'fr', 'es', 'it', 'pt-PT', 'pt-BR', 'pl', 'hu', 'tr', 'ru', 'uk', 'ar', 'hi', 'bn', 'th', 'ko', 'zh-Hans', 'zh-Hant', 'fi']
+const LPROJ = ['de', 'fr', 'es', 'it', 'pt-PT', 'pt-BR', 'pl', 'hu', 'tr', 'ru', 'uk', 'ar', 'hi', 'bn', 'th', 'ko', 'zh-Hans', 'zh-Hant', 'fi', 'fa']
 
 // The Swift source's key → its words per .lproj.
 export const STRINGS = {
@@ -280,6 +280,26 @@ export const STRINGS = {
 
 // Finnish: the lines only this widget says (translated with Gemini, reviewed by a native speaker).
 for (const [k, v] of Object.entries({"Today’s workout":"Päivän treeni","Your plan for today, the week ahead and your streak.":"Tämän päivän ja tulevan viikon suunnitelma sekä treeniputkesi.","Streak":"Putki","Open openGym once to see your plan here.":"Avaa openGym kerran, niin näet suunnitelmasi tässä.","What to show":"Mitä näytetään","And beside it":"Ja sen vieressä","Week streak":"Viikkoputki","Weight goal":"Painotavoite","This week":"Tämä viikko","Next workout":"Seuraava treeni","Records":"Ennätykset","Volume":"Volyymi","Your streak, weight goal, week, next workout, records or volume. You pick.":"Putkesi, painotavoite, viikko, seuraava treeni, ennätykset tai volyymi. Sinä valitset.","Pick what the widget shows.":"Valitse, mitä widget näyttää.","Challenges":"Haasteet","Weeks in a row with a workout.":"Peräkkäisiä treeniviikkoja."})) STRINGS[k].fi = v
+
+// Persian, in the words of src/locales/fa.js.
+for (const [k, v] of Object.entries({
+  "Today’s workout": "تمرین امروز",
+  "Your plan for today, the week ahead and your streak.": "برنامه امروز، هفته پیش رو و هفته‌های پیاپی شما.",
+  "Streak": "هفته‌های پیاپی",
+  "Weeks in a row with a workout.": "تعداد هفته‌های پشت سر هم با تمرین.",
+  "Open openGym once to see your plan here.": "یک بار openGym را باز کنید تا برنامه‌تان را اینجا ببینید.",
+  "What to show": "چه چیزی نشان داده شود",
+  "And beside it": "و در کنار آن",
+  "Week streak": "هفته‌های پیاپی",
+  "Weight goal": "هدف وزنی",
+  "This week": "این هفته",
+  "Next workout": "تمرین بعدی",
+  "Records": "رکوردها",
+  "Volume": "حجم تمرین",
+  "Your streak, weight goal, week, next workout, records or volume. You pick.": "هفته‌های پیاپی، هدف وزنی، این هفته، تمرین بعدی، رکوردها یا حجم تمرین. انتخاب با شماست.",
+  "Pick what the widget shows.": "انتخاب کنید ویجت چه چیزی را نشان دهد.",
+  "Challenges": "چالش‌ها",
+})) STRINGS[k].fa = v
 
 const esc = s => s.replaceAll('\\', '\\\\').replaceAll('"', '\\"')
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

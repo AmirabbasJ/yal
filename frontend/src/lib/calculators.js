@@ -5,6 +5,7 @@
 import { estimate1RM, DEFAULT_FORMULA } from './onerm.ts'
 import { repFactor } from './set-records.js'
 import { snapDown } from './warmup-snap.js'
+import { readTyped } from './digits.ts'
 
 export const LB_PER_KG = 2.2046226218
 export const CM_PER_IN = 2.54
@@ -166,7 +167,7 @@ export function fmtClock(sec) {
 }
 /** Seconds from "h:mm:ss", "mm:ss" or plain minutes; null when it does not read. */
 export function parseClock(text) {
-  const s = String(text ?? '').trim()
+  const s = readTyped(text).trim()
   if (!s) return null
   if (/^\d+([.,]\d+)?$/.test(s)) return Math.round(num(s.replace(',', '.')) * 60)
   const parts = s.split(':')

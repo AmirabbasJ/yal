@@ -24,6 +24,7 @@
 // Nothing here bundles a PDF library: the browser's print dialog or the phone's print sheet
 // renders the PDF.
 import { t, getLang, RTL_LANGS, dateLocale } from './i18n-core.ts'
+import { faHtml } from './digits.ts'
 import { MOBILE, printHtml } from './mobile.js'
 
 export const esc = str => String(str == null ? '' : str)
@@ -54,7 +55,8 @@ export const LOGO_SVG = '<svg class="logo-mark" viewBox="80 169 352 174" aria-hi
 // around the two numbers comes from the translation, the numbers from CSS counters.
 export function pageNumberContent() {
   const parts = t('Page {0} of {1}').split(/(\{0\}|\{1\})/)
-  return parts.filter(p => p !== '').map(p => p === '{0}' ? 'counter(page)' : p === '{1}' ? 'counter(pages)' : cssStr(p)).join(' ')
+  const style = getLang() === 'fa' ? ', persian' : ''
+  return parts.filter(p => p !== '').map(p => p === '{0}' ? `counter(page${style})` : p === '{1}' ? `counter(pages${style})` : cssStr(p)).join(' ')
 }
 
 // A day as people write it on paper, in the reader's language: "15 Oct 2026".
@@ -145,13 +147,8 @@ export function printShell({ title, kicker = '', facts = [], owner = '', date, b
   const made = paperDate(date || new Date().toISOString().slice(0, 10))
   const meta = [owner ? `<b>${esc(owner)}</b>` : '', esc(made)].filter(Boolean).join('<br>')
   const factLine = facts.filter(Boolean).map(esc).join('<span class="dot">·</span>')
-  return `<!doctype html><html lang="${esc(lang)}" dir="${RTL_LANGS.has(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<style>${PRINT_CSS}
-  @page { @bottom-right { content: ${pageNumberContent()}; } }
-${css}</style></head>
-<body><div class="doc">
+  // The page as it is read; in Persian its numbers turn as they do on screen (lib/digits.ts).
+  const page = `<body><div class="doc">
   <header class="mast keep">
     <div class="mast-top"><div class="brand">${LOGO_SVG}<span>open<span class="g">Gym</span></span></div><div class="mast-meta">${meta}</div></div>
     ${kicker ? `<div class="kicker">${esc(kicker)}</div>` : ''}
@@ -160,7 +157,14 @@ ${css}</style></head>
   </header>
   ${body}
   <div class="end keep">${esc(t('Made with openGym'))} · opengym.ch${credit ? `<div class="credit" lang="en" dir="ltr">${esc(credit)}</div>` : ''}</div>
-</div></body></html>`
+</div></body>`
+  return `<!doctype html><html lang="${esc(lang)}" dir="${RTL_LANGS.has(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<style>${PRINT_CSS}
+  @page { @bottom-right { content: ${pageNumberContent()}; } }
+${css}</style></head>
+${lang === 'fa' ? faHtml(page) : page}</html>`
 }
 
 // Letter paper where people use it (the US, Canada, Mexico, the Philippines, parts of Latin

@@ -16,6 +16,7 @@ export const LANGS: Record<string, string> = {
 import { INSTR_LANGS, EXERCISE_NAME_LANGS } from './catalogue-langs.js'
 // Other names an exercise may be shown by (#903).
 import { shownNameOf } from './exercise-aliases.js'
+import { faDigits } from './digits.ts'
 export { INSTR_LANGS, EXERCISE_NAME_LANGS }
 // Languages rendered right-to-left; i18n.js setLang applies the direction from this.
 export const RTL_LANGS: Set<string> = new Set(['ar', 'fa', 'he'])
@@ -25,8 +26,8 @@ export const DATE_LOCALES: Record<string, string> = {
   pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', zh: 'zh-CN', 'zh-TW': 'zh-TW',
   ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN', bn: 'bn-BD-u-nu-latn', th: 'th-TH', hu: 'hu-HU', sv: 'sv-SE',
   ar: 'ar-u-nu-latn', id: 'id-ID', vi: 'vi-VN', cs: 'cs-CZ', lt: 'lt-LT', da: 'da-DK', he: 'he-IL', fi: 'fi-FI',
-  // The planner uses Gregorian months; keep its labels and numeric inputs on the same calendar and digits.
-  fa: 'fa-IR-u-ca-gregory-nu-latn'
+  // The Shamsi calendar and Persian digits. Month grids and month arithmetic: lib/calendar.ts.
+  fa: 'fa-IR-u-ca-persian-nu-arabext'
 }
 
 // Locales derived from another language by a pure text transform rather than carried as their
@@ -82,6 +83,9 @@ export const getLang = (): string => lang
 export const dateLocale = (): string => DATE_LOCALES[lang] || 'en-GB'
 export const getVersion = (): number => version
 
+/** A text for the screen in the digits of the language: Persian ones in Persian (lib/digits.ts). */
+export const locDigits = (s: string): string => (lang === 'fa' && typeof s === 'string' ? faDigits(s) : s)
+
 // Translate a source string; {0},{1}… are replaced with args (also on the English fallback).
 export function t(s: string, ...args: unknown[]): string {
   let v: string | PluralForms = dict[s] || s
@@ -92,7 +96,7 @@ export function t(s: string, ...args: unknown[]): string {
     v = (typeof args[0] === 'number' && forms[pluralCategory(args[0])]) || forms.other || forms.many || forms.one || s
   }
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-  return v
+  return locDigits(v)
 }
 
 /* ------------------------------------------------------------------ plurals --
@@ -129,7 +133,7 @@ export function tn(one: string, other: string, n: number, ...rest: unknown[]): s
       let v = form
       const args = [n, ...rest]
       for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-      return v
+      return locDigits(v)
     }
   }
   return t(n === 1 ? one : other, n, ...rest)
@@ -151,7 +155,7 @@ export function tnf(one: string, other: string, n: number, shown: unknown, ...re
   }
   const args = [shown, ...rest]
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
-  return v
+  return locDigits(v)
 }
 
 // The English steps and descriptions of 5,000+ exercises are too big to sit in the bundle every

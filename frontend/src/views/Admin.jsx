@@ -43,7 +43,7 @@ function ResetCodeSheet({ name, email, code, expires, close }) {
   return <>
     <h3>{adminT('Reset code for {0}', name)}</h3>
     <div className="adm-lead">{adminT('Give them this code. They choose “Sign in with password” → “Have a reset code from your admin?”, enter their name')}{' '}<b>{name}</b>{email && <> ({adminT('or their')} {adminT('sign-in e-mail')} <b>{email}</b>)</>}, {adminT('the code and a new password. It works once, until {0}, and will not be shown again.', new Date(expires).toLocaleString(dateLocale()))}</div>
-    <button className="adm-code" style={{ fontSize: 'var(--fs-title2)', width: '100%', padding: '14px 0' }} onClick={copy} aria-label={adminT('copy code')}>{code}</button>
+    <button className="adm-code" style={{ fontSize: 'var(--fs-title2)', width: '100%', padding: '14px 0' }} onClick={copy} aria-label={adminT('copy code')} translate="no">{code}</button>
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={close}>{adminT('Done')}</Button>
   </>
@@ -57,7 +57,7 @@ function RecoveryCodeSheet({ name, code, expires, close }) {
   return <>
     <h3>{adminT("Recovery code for {0}", name)}</h3>
     <div className="adm-lead">{adminT("Give them this code. On the sign-in screen they tap “Lost access?” → “I have a code” (or “Use a code from your other device”) and enter it; the device they use gets a new passkey for")}{' '}<b>{name}</b>{' '}{adminT("and is signed in. In the phone app they do this in a browser first, then pair the app again. It works once, until")}{' '}{new Date(expires).toLocaleString(dateLocale())}{adminT(", and will not be shown again.")}</div>
-    <button className="adm-code" style={{ fontSize: 'var(--fs-title2)', width: '100%', padding: '14px 0' }} onClick={copy} aria-label={adminT('copy code')}>{code}</button>
+    <button className="adm-code" style={{ fontSize: 'var(--fs-title2)', width: '100%', padding: '14px 0' }} onClick={copy} aria-label={adminT('copy code')} translate="no">{code}</button>
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={close}>{adminT('Done')}</Button>
   </>
@@ -340,7 +340,7 @@ function InvitesCard({ invites, reload, inviteOnly }) {
     {open.length ? <>
       <div className="adm-group-t">{adminT('Unused · tap to copy')}</div>
       {open.map(i => <div key={i.code} className="row between" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
-        <button className="adm-code" onClick={() => copy(i.code)} aria-label={adminT('copy {0}', i.code)}>{i.code}</button>
+        <button className="adm-code" onClick={() => copy(i.code)} aria-label={adminT('copy {0}', i.code)} translate="no">{i.code}</button>
         <div className="row" style={{ gap: 4 }}>
           <button className="iconbtn adm-iconbtn" onClick={() => copy(i.code)} aria-label={adminT('copy')}><Icon name="copy" /></button>
           <button className="iconbtn adm-iconbtn" style={{ color: 'var(--red)' }} onClick={() => revoke(i.code)} aria-label={adminT('revoke')}><Icon name="trash" /></button>
@@ -350,7 +350,7 @@ function InvitesCard({ invites, reload, inviteOnly }) {
     {used.length ? <>
       <div className="adm-group-t" style={{ marginTop: open.length ? 12 : 0 }}>{adminT('Already used')}</div>
       {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '6px 0', fontSize: 'var(--fs-footnote)' }}>
-        <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', letterSpacing: '.06em' }}>{i.code}</span><span>→ {i.usedByName || adminT('used')}</span>
+        <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', letterSpacing: '.06em' }} translate="no">{i.code}</span><span>→ {i.usedByName || adminT('used')}</span>
       </div>)}
     </> : null}
     {!open.length && !used.length && <div className="adm-empty">{adminT('No codes yet. "New code" makes one and copies it to your clipboard.')}</div>}

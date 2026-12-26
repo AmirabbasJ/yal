@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { fmtNum, fmtDate, MONTHS, isoOf } from '../lib/format.ts'
+import { fmtNum, fmtDate, isoOf, yearOf as yearOfDay } from '../lib/format.ts'
+import { dateParts, dayIn, monthKey, monthName, shiftMonth, yearText } from '../lib/calendar.ts'
 import { t } from '../lib/i18n.js'
 
 const W = 340   // viewBox width; the svg stretches to its container, height comes from `h`
@@ -87,17 +88,16 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
         <text x={P.l - 5} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{tickPrefix}{fmtNum(v)}</text>
       </g>)
     }
-    const d0 = new Date(t0), d1 = new Date(t1)
     const ticks = []
-    let m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1)
-    while (m <= d1) { ticks.push({ t: +m, txt: t(MONTHS[m.getMonth()]) }); m = new Date(m.getFullYear(), m.getMonth() + 1, 1) }
+    const startOf = key => +new Date(dayIn(key, 1) + 'T00:00:00')
+    for (let key = shiftMonth(monthKey(isoOf(new Date(t0))), 1); startOf(key) <= t1; key = shiftMonth(key, 1)) ticks.push({ t: startOf(key), txt: monthName(key, true), y: key.slice(0, 4) })
     if (ticks.length === 0 && !single) {
       // Start, middle and end. A span of a day or two gives the same date twice ("16 Oct | 17 Oct |
       // 17 Oct"), so each date is written once: the end kept over a middle that reads the same,
       // and a span inside one day gets one date, in the middle.
       for (let i = 0; i <= 2; i++) {
-        const tv = t0 + (t1 - t0) * i / 2, dd = new Date(tv)
-        const tk = { t: tv, txt: dd.getDate() + ' ' + t(MONTHS[dd.getMonth()]), anchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle' }
+        const tv = t0 + (t1 - t0) * i / 2, day = isoOf(new Date(tv))
+        const tk = { t: tv, txt: dateParts(day).d + ' ' + monthName(monthKey(day), true), anchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle' }
         if (ticks.length && ticks[ticks.length - 1].txt === tk.txt) { if (i === 2) ticks[ticks.length - 1] = tk; continue }
         ticks.push(tk)
       }
@@ -106,7 +106,7 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
       // Twelve month names come round again from the thirteenth month on ("Apr | … | Mar | Apr"),
       // so each month then says its year: "Apr '25". Counted in months, not milliseconds, so a span
       // of exactly a year and a day, or one across a clock change, is caught as well.
-      for (const tk of ticks) tk.txt += " '" + String(new Date(tk.t).getFullYear()).slice(2)
+      for (const tk of ticks) tk.txt += " '" + yearText(tk.y.slice(2))
     }
     const every = Math.max(1, Math.ceil(ticks.length / 7))
     ticks.forEach((tk, i) => {
@@ -124,7 +124,7 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
   const gid = 'g' + Math.round(t0 % 1e7) + '_' + H
   const hoverSource = single ? [points[0]] : points
   const hoverDates = hoverSource.map(p => p.d || isoOf(new Date(p.t)))
-  const showYear = new Set(hoverDates.map(iso => new Date(iso + 'T12:00:00').getFullYear())).size > 1
+  const showYear = new Set(hoverDates.map(yearOfDay)).size > 1
   const hoverPts = hoverSource.map((p, i) => ({ x: X(p.t), y: Y(p.y), t: p.t, iso: hoverDates[i], v: p.y, note: p.note }))
   const marked = points.some(p => p.m != null)
 
@@ -134,7 +134,7 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
   // those are what the eye takes in; the goal is drawn, so it is said too.
   const withUnit = v => fmtNum(v) + (unit ? ' ' + unit : '')
   const day = (p, withYear = showYear) => fmtDate(p.d || isoOf(new Date(p.t)), true, withYear)
-  const yearOf = p => new Date((p.d || isoOf(new Date(p.t))) + 'T12:00:00').getFullYear()
+  const yearOf = p => yearOfDay(p.d || isoOf(new Date(p.t)))
   const ends = (a, b, say) => (a === b ? say(a) : t('{0} to {1}', say(a), say(b)))
   // One line: date and value together, since nothing else anchors the value to a day.
   const lineRun = ps => {

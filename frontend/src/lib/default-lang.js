@@ -15,6 +15,7 @@
 // device, pulled by the other, re-derived there and pushed back, round after round. `lang` is
 // only written when someone picks one in Settings, which also clears the mark.
 import { LANGS } from './i18n-core.ts'
+import { APP_LANG } from './app-lang.ts'
 
 const KEYS = Object.keys(LANGS)
 
@@ -68,8 +69,10 @@ export function langPick() {
  * The language to show this copy in, on this device: its own `lang`, or for a copy that never
  * picked one, what autoLang says. Before the config is in, the default this device last saw
  * stands in for it; with none seen yet the copy's stored language is used unchanged.
+ * In the Persian-only app (lib/app-lang.ts) it is that language for everybody.
  */
 export function effectiveLang(S, config, navLangs = browserLangs()) {
+  if (APP_LANG) return APP_LANG
   const own = (S && typeof S.lang === 'string' && S.lang) || 'en'
   if (!S || S.langAuto !== true) return own
   const pick = langPick()

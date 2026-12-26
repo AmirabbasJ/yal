@@ -23,7 +23,7 @@ import { DATA_CATEGORIES } from '../../../api/coach/core/categories.js'
 import { ConnectSheet } from './MobileOnboarding.jsx'
 import { AiConsentSection } from '../components/CoachConsentSheet.jsx'
 import Icon from '../components/Icon.jsx'
-import { Section, Row, Button, TextField } from '../components/ui.jsx'
+import { Section, Row, Button, NativeNumber, TextField } from '../components/ui.jsx'
 
 // Literal t() calls, so check-source-strings sees the three lines; t(s) over a list of keys hid them.
 const STEPS = () => [t('Loading the exercise catalogue…'), t('Checking the endpoint…'), t('Ready')]
@@ -401,7 +401,7 @@ function LimitRow({ label, hint, value, min, max, onChange, onCommit }) {
       <div className="muted small">{hint}</div>
     </div>
     <div style={{ width: 118, flex: 'none' }}>
-      <TextField type="number" inputMode="numeric" min={min} max={max} value={value}
+      <NativeNumber className="field " inputMode="numeric" min={min} max={max} value={value}
         onChange={e => onChange(e.target.value)} onBlur={onCommit} />
     </div>
   </div>

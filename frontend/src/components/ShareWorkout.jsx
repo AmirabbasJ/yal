@@ -34,6 +34,7 @@ import { formulaOf } from '../lib/onerm.ts'
 import { CustomThumb } from './CustomMedia.jsx'
 import { Button, Segmented, Slider } from './ui.jsx'
 import Icon from './Icon.jsx'
+import { locDigits } from '../lib/i18n-core.ts'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -188,7 +189,7 @@ export default function ShareWorkout({ w, close }) {
     if (!canvas) return null
     const ctx = canvas.getContext?.('2d')
     if (!ctx) return null
-    const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${CARD_FONT}`; return ctx.measureText(String(text)).width }
+    const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${CARD_FONT}`; return ctx.measureText(locDigits(String(text))).width }
     const layout = layoutShareCard(model, {
       template: pref.template, format: pref.format, show, measure, rtl: isRtl(),
       map: shape ? { aspect: viewAspect(shape.front) } : null, photo: !!photo, full,

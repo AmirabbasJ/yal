@@ -20,7 +20,8 @@ const MARKS = /[⁦-⁩‎‏‪-‮]/g
 // per-side set in Arabic ("يسار 15×8 · يمين 15×7"): forced left to right, its side words stood
 // on the wrong side of their numbers. Such a run is still isolated, first-strong (FSI), and the
 // numbers inside it have runs of their own (ltrRun).
-export const RTL_LETTER = /[֐-ࣿיִ-﷿ﹰ-ﻼ]/
+// Not the digits and number signs of the same block: "۲۵×۱۰" is a number like any other.
+export const RTL_LETTER = /[\u0590-\u065f\u066d-\u06ef\u06fa-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/
 
 /** Whether the app is showing a right-to-left language right now. */
 export const rtlLang = () => RTL_LANGS.has(baseLang(getLang()))

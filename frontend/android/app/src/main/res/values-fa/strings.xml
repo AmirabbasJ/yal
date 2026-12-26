@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rest_countdown_channel_name">شمارش معکوس استراحت</string>
+    <string name="rest_channel_name">تایمر استراحت</string>
+    <string name="rest_quiet_channel_name">تایمر استراحت، بدون لرزش</string>
+    <string name="rest_channel_desc">استراحت بین ست‌ها، در بخش اعلان‌ها. صفحه قفل فقط وقتی آن را نشان می‌دهد که اعلان‌ها در آنجا مجاز باشند.</string>
+    <string name="workout_channel_name">تمرین در حال انجام</string>
+    <string name="workout_channel_desc">تمرینی که همین حالا انجام می‌دهید: ست بعدی، استراحت و ثبت ست، بدون باز کردن برنامه.</string>
+</resources>

@@ -3,7 +3,7 @@ import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
 import { api } from '../lib/api.js'
 import Icon from '../components/Icon.jsx'
-import { Button, Switch, TextArea, TextField } from '../components/ui.jsx'
+import { Button, NativeNumber, Switch, TextArea, TextField } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
 import { useLang } from '../lib/i18n.js'
 import { adminT } from '../lib/admin-i18n.js'
@@ -355,18 +355,18 @@ export default function AdminCoach() {
           <div className="adm-group-t">{adminT('Limits')}</div>
           <div className="adm-hint">{adminT('How many Coach runs are allowed per day. Every run is one request on the provider account above. 0 means no limit.')}</div>
           <div className="adm-kv"><span className="k">{adminT('Per user, per day')}</span>
-            <span className="v"><input className="num" type="number" min="0" max="200" defaultValue={d.caps.perProfileDaily} disabled={busy}
+            <span className="v"><NativeNumber className="num" min="0" max="200" defaultValue={d.caps.perProfileDaily} disabled={busy}
               onBlur={capBlur('perProfileDaily')} /></span></div>
           <div className="adm-kv"><span className="k">{adminT('Whole instance, per day')}</span>
-            <span className="v"><input className="num" type="number" min="0" max="5000" defaultValue={d.caps.instanceDaily} disabled={busy}
+            <span className="v"><NativeNumber className="num" min="0" max="5000" defaultValue={d.caps.instanceDaily} disabled={busy}
               onBlur={capBlur('instanceDaily')} /></span></div>
           <div className="adm-hint" style={{ marginTop: 10 }}>{adminT('How long a chat message, refinement or review note can be. The chat composer and the server both enforce this.')}</div>
           <div className="adm-kv"><span className="k">{adminT('Max message length')}</span>
-            <span className="v"><input className="num" type="number" min="200" max="4000" defaultValue={d.maxMessageLen} disabled={busy}
+            <span className="v"><NativeNumber className="num" min="200" max="4000" defaultValue={d.maxMessageLen} disabled={busy}
               onBlur={e => +e.target.value !== d.maxMessageLen && patch({ maxMessageLen: +e.target.value })} /></span></div>
           <div className="adm-hint" style={{ marginTop: 10 }}>{adminT('The ceiling on a single provider answer. Reasoning models — DeepSeek-style endpoints, or a "thinking" Gemini/OpenAI model — count their hidden reasoning against it, so a plan can fail with "the answer was cut off at the output limit" even though the plan itself is short. Raise it if that happens; keep it within the model’s own output limit.')}</div>
           <div className="adm-kv"><span className="k">{adminT('Max output tokens')}</span>
-            <span className="v"><input className="num" type="number" min="1024" max="65536" defaultValue={d.maxOutputTokens} disabled={busy}
+            <span className="v"><NativeNumber className="num" min="1024" max="65536" defaultValue={d.maxOutputTokens} disabled={busy}
               onBlur={e => +e.target.value !== d.maxOutputTokens && patch({ maxOutputTokens: +e.target.value })} /></span></div>
 
           <div className="adm-group-t" style={{ marginTop: 14 }}>{adminT('Compare with others')}</div>

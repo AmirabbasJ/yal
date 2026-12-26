@@ -4,6 +4,7 @@
 // subscription hook `useLang`.
 
 import { useSyncExternalStore } from 'react'
+import { APP_LANG } from './app-lang.ts'
 import {
   LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
   getLang, dateLocale, t, tn, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
@@ -53,6 +54,8 @@ let lastShowEn = undefined
 let lastEnOnly = undefined
 
 export async function setLang(l, showEn, enOnly) {
+  // The Persian-only app (lib/app-lang.ts): one language, and exercises by their translated name alone.
+  if (APP_LANG) { l = APP_LANG; showEn = false; enOnly = false }
   if (!LANGS[l]) l = 'en'
   const show = showEn !== false
   const only = enOnly === true
@@ -68,12 +71,13 @@ export async function setLang(l, showEn, enOnly) {
   // The three packs are fetched side by side: one after the other, a start in any language but
   // English waited three round trips before Home could draw.
   const pack = async (packs, key, fallback) => { try { return (await packs[key]()).default } catch (e) { return fallback } }
-  const [dict, instr, exerciseNames] = await Promise.all([
+  const [dict, instr, exerciseNames, extra] = await Promise.all([
     base === 'en' ? {} : pack(localePacks, '../locales/' + base + '.js', {}),
     base === 'en' || !INSTR_LANGS.includes(base) ? null : pack(instrPacks, '../instr/' + base + '.js', null),
     base === 'en' || !EXERCISE_NAME_LANGS.includes(base) ? null : pack(exerciseNamePacks, '../exercise-names/' + base + '.js', null),
+    APP_LANG === 'fa' ? import('./fa-extra.ts').then(m => m.default, () => null) : null,
   ])
-  _setLangState(l, derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), show, only)
+  _setLangState(l, extra ? { ...dict, ...extra } : derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), show, only)
   if (detailsLoaded) loadDetails()
   document.documentElement.lang = l
   document.documentElement.dir = RTL_LANGS.has(l) ? 'rtl' : 'ltr'

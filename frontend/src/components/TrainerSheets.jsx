@@ -26,7 +26,7 @@ export function CodeCard({ code, link, expires, uses }) {
   const share = () => (navigator.share ? navigator.share({ text: link }).catch(() => {}) : copyText(link, toast))
   return <div className="tr-code">
     <canvas ref={ref} className="qr-canvas tr-qr" aria-label={t('QR code for {0}', code)} role="img" />
-    <div className="tr-code-v" aria-live="polite">{code}</div>
+    <div className="tr-code-v" aria-live="polite" translate="no">{code}</div>
     <div className="tr-tile-s">{t('Valid until {0}', fmtDate(new Date(expires).toISOString().slice(0, 10)))}{uses ? ' · ' + t('{0} uses', uses) : ''}</div>
     <div className="tr-code-a">
       <Button size="sm" variant="tinted" icon="copy" onClick={() => copyText(code, toast)}>{t('Copy code')}</Button>

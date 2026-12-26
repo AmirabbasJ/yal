@@ -5,8 +5,10 @@
 // A routine is [key, name, emoji, [[exerciseId, sets, reps], …]]. A timed exercise (a plank, a
 // hang) is [exerciseId, sets, seconds, 'time'] (#964): three 40 s holds, not three reps. The key is what a plan's
 // schedule points at, so a weekday never depends on the position of a routine in the array.
-// Names stay canonical English — they become ordinary user routines, which are not translated.
+// Names are English here and become ordinary user routines, which are not translated; only the
+// Persian-only app has words for them (lib/fa-extra.ts), so there t() names them as they are made.
 import { uid } from './format.ts'
+import { t } from './i18n-core.ts'
 import { EXIDX } from './exercises.ts'
 import { eqAvailable, ALL_EQUIPMENT } from './equipment.js'
 import { defaultConfig } from './history.ts'
@@ -25,7 +27,7 @@ export function starterEntry([id, sets, amount, mode]) {
 }
 
 const build = routines =>
-  routines.map(([, name, emoji, list]) => ({ id: uid(), name, emoji, ex: list.map(starterEntry) }))
+  routines.map(([, name, emoji, list]) => ({ id: uid(), name: t(name), emoji, ex: list.map(starterEntry) }))
 
 // Fresh routine objects (new ids) — [push, pull, legs]. The demo build seeds a history on
 // top of exactly these three, so this entry point keeps its shape.

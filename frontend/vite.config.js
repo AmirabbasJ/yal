@@ -111,7 +111,13 @@ export default defineConfig({
   // __SEASON_CLOCK__: the seasonal QA date hook (src/lib/season-clock.js), only in a build made
   // with VITE_SEASON_CLOCK=1 for screenshots. false everywhere else, so the hook is compiled out.
   define: { __APP_VERSION__: JSON.stringify(appVersion), __SEASON_CLOCK__: JSON.stringify(process.env.VITE_SEASON_CLOCK === '1') },
-  plugins: [react(), umami, flavor, swStamp, catalogueMedia],
+  plugins: [react({ jsxImportSource: '@opengym' }), umami, flavor, swStamp, catalogueMedia],
+  // JSX compiles to src/jsx, React's runtime plus the Persian digits (src/jsx/localise.js).
+  resolve: {
+    alias: ['jsx-runtime', 'jsx-dev-runtime'].map(name => ({
+      find: '@opengym/' + name, replacement: fileURLToPath(new URL(`./src/jsx/${name}.js`, import.meta.url))
+    }))
+  },
   base: './',
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core
@@ -131,5 +137,7 @@ export default defineConfig({
   // lower, scripts/check-bundle-syntax.mjs catches (its test builds the bundle).
   build: { chunkSizeWarningLimit: 1500, target: ['safari15', 'chrome100', 'firefox100', 'edge100'] },
   // Gives happy-dom tests a working localStorage on Node 24+ (#733).
-  test: { setupFiles: ['./src/test-setup.js'] }
+  // The suite is written against English and every other language, so it runs without the
+  // Persian-only lock (src/lib/app-lang.ts); src/lib/app-lang.test.js and friends put it on.
+  test: { env: { VITE_APP_LANG: '' }, setupFiles: ['./src/test-setup.js'] }
 })

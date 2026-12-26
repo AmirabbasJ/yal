@@ -17,6 +17,7 @@ import { e1rmSeries, bestSetOf, formulaOf } from './onerm.ts'
 import { isAssisted } from './exercises.ts'
 import { weighInAt } from './bodyweight.js'
 import { isoOf, todayISO, weekKey, weekStartOf } from './format.ts'
+import { addMonths, dayIn, monthKey } from './calendar.ts'
 import { activityTotals } from './activities.js'
 import { nutritionSummary } from './sister-nutrition.js'
 
@@ -37,12 +38,8 @@ export function reportRange(range, { from, to, today = todayISO() } = {}) {
   let start, end = today
   if (range === '7d') start = addDays(today, -6)
   else if (range === '4w') start = addDays(today, -27)
-  else if (range === '3m') {
-    const d = dateOf(today); const day = d.getDate()
-    d.setDate(1); d.setMonth(d.getMonth() - 3)
-    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()))
-    start = addDays(isoOf(d), 1)
-  } else {
+  else if (range === '3m') start = addDays(addMonths(today, -3), 1)
+  else {
     start = validIso(from) ? from : addDays(today, -27)
     end = validIso(to) ? to : today
     if (start > end) [start, end] = [end, start]
@@ -93,7 +90,7 @@ const weighInsIn = (S, { from, to }) => (S.bodyweight || [])
  */
 export function bucketsOf(workouts, { from, to, days }, ws, S) {
   const unit = days <= 14 ? 'day' : days <= 124 ? 'week' : 'month'
-  const keyOf = iso => unit === 'day' ? iso : unit === 'week' ? weekKey(iso, ws) : iso.slice(0, 7) + '-01'
+  const keyOf = iso => unit === 'day' ? iso : unit === 'week' ? weekKey(iso, ws) : dayIn(monthKey(iso), 1)
   const buckets = []
   const byKey = {}
   for (let d = from; d <= to; d = addDays(d, 1)) {

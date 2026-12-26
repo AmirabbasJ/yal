@@ -2,7 +2,7 @@
 // helpers the page renders with. The categories mirror api/tokens.js TOKEN_CATEGORIES.
 import { api, appBase, remoteAuth } from './api.js'
 import { t } from './i18n.js'
-import { fmtDate } from './format.ts'
+import { fmtDate, isoOf, yearOf } from './format.ts'
 import { categoryLabel } from './sharing-api.js'
 
 export const TOKEN_CATEGORIES = [
@@ -38,7 +38,7 @@ export const endsLabel = (exp, now = Date.now()) => {
   if (!exp) return t('When you revoke it')
   const d = new Date(exp)
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-  return fmtDate(iso, false, d.getFullYear() !== new Date(now).getFullYear())
+  return fmtDate(iso, false, yearOf(iso) !== yearOf(isoOf(new Date(now))))
 }
 
 // The calendar feed (api/integrations/calendar.js, docs/CALENDAR.md): a private ICS address of the

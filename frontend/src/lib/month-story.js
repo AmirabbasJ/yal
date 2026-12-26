@@ -3,7 +3,7 @@
 // numbers, its records, how consistent it was, the exercise of the month on the muscle map, what
 // was new, and one line to go out on. Every card is a picture to share, drawn by the same layout.
 //
-// A month is the user's own calendar month: a workout belongs to the month of its local day
+// A month is the user's own calendar month, a Shamsi one in Persian (lib/calendar.ts): a workout belongs to the month of its local day
 // (workoutDay), as in the year. The records are the ones each workout saved when it was finished
 // (lib/finish-workout.js sessionPrs, kept in `w.prs`); a workout that came in without them (an
 // import) is asked sessionPrs against the history before it, so it is judged by the same rule.
@@ -15,7 +15,8 @@ import { MUSCLES, MUSCLE_NAME, loadOfWorkouts, levelsOf } from './muscles.ts'
 import { sessionPrs } from './finish-workout.ts'
 import { comparisonFor } from './wrapped.js'
 import { volumeParts, hoursOf, comparisonLine, exName } from './wrapped-cards.js'
-import { weekKey, weekStartOf, fmtDur, fmtNum, MONTHS_LONG } from './format.ts'
+import { weekKey, weekStartOf, fmtDur, fmtNum } from './format.ts'
+import { dayIn, monthKey, monthLength, monthName, monthSpan, monthTitle, shiftMonth } from './calendar.ts'
 import { shownWeight, exUnitOf } from './ex-unit.js'
 import { LB_KG } from './units.js'
 import { t, tn, tnf, dateLocale } from './i18n-core.ts'
@@ -31,14 +32,11 @@ const workSets = e => (Array.isArray(e?.sets) ? e.sets : []).filter(s => !isWarm
 const topWeight = e => Math.max(0, ...workSets(e).map(s => Number(s.w) || 0))
 
 /** 'YYYY-MM' of the month before. */
-export function prevMonth(ym) {
-  const [y, m] = ym.split('-').map(Number)
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
-}
+export const prevMonth = ym => shiftMonth(ym, -1)
 
 /** Every month with a workout, newest first ('YYYY-MM'). */
 export function storyMonths(S) {
-  return [...new Set(all(S).map(w => workoutDay(w).slice(0, 7)))].sort().reverse()
+  return [...new Set(all(S).map(w => monthKey(workoutDay(w))))].sort().reverse()
 }
 
 /**
@@ -47,17 +45,15 @@ export function storyMonths(S) {
  */
 export function offeredMonth(S, today) {
   const ms = storyMonths(S)
-  const cur = today.slice(0, 7)
+  const cur = monthKey(today)
   const prev = prevMonth(cur)
   return ms.includes(prev) ? prev : ms.includes(cur) ? cur : null
 }
 
 // The weeks (in the profile's week) that touch the month, as week keys.
 function weeksOfMonth(ym, wkStart) {
-  const [y, m] = ym.split('-').map(Number)
-  const last = new Date(y, m, 0).getDate()
   const keys = new Set()
-  for (let d = 1; d <= last; d++) keys.add(weekKey(`${ym}-${String(d).padStart(2, '0')}`, wkStart))
+  for (let d = 1; d <= monthLength(ym); d++) keys.add(weekKey(dayIn(ym, d), wkStart))
   return [...keys]
 }
 
@@ -74,11 +70,11 @@ function recordsOf(w, before, S) {
 export function monthStats(S, ym, today = null) {
   if (!YM.test(String(ym))) return null
   const list = all(S)
-  const ws = list.filter(w => workoutDay(w).slice(0, 7) === ym)
+  const { from: start, to: end } = monthSpan(ym)
+  const ws = list.filter(w => workoutDay(w) >= start && workoutDay(w) <= end)
   if (!ws.length) return null
   const unit = S?.unit === 'lb' ? 'lb' : 'kg'
   const wkStart = weekStartOf(S)
-  const start = ym + '-01'
 
   let ms = 0, timed = 0, volume = 0, sets = 0
   const days = new Set()
@@ -123,12 +119,13 @@ export function monthStats(S, ym, today = null) {
     .sort((a, b) => (b.gain ?? -1) - (a.gain ?? -1) || b.w - a.w || (a.id < b.id ? -1 : 1))
 
   const monthWeeks = weeksOfMonth(ym, wkStart)
-  const nowWeek = today && today.slice(0, 7) === ym ? weekKey(today, wkStart) : null
+  const nowWeek = today && today >= start && today <= end ? weekKey(today, wkStart) : null
   const weeks = nowWeek ? monthWeeks.filter(k => k <= nowWeek) : monthWeeks
   const trained = new Set(ws.map(w => weekKey(workoutDay(w), wkStart)))
 
   const prevYm = prevMonth(ym)
-  const pws = list.filter(w => workoutDay(w).slice(0, 7) === prevYm)
+  const before = monthSpan(prevYm)
+  const pws = list.filter(w => workoutDay(w) >= before.from && workoutDay(w) <= before.to)
   return {
     ym, unit, workouts: ws.length, days: days.size,
     ms, timed, avgMs: timed ? ms / timed : 0,
@@ -138,7 +135,7 @@ export function monthStats(S, ym, today = null) {
     topExercise: topEx ? { id: topEx.id, sets: topEx.sets, name: topEx.name } : null,
     topMuscle: topMuscle ? { id: topMuscle } : null,
     load,
-    newExercises: [...firstSeen].filter(([, d]) => d.slice(0, 7) === ym).map(([id]) => id),
+    newExercises: [...firstSeen].filter(([, d]) => d >= start && d <= end).map(([id]) => id),
     prev: pws.length ? { ym: prevYm, workouts: pws.length, volume: pws.reduce((v, w) => v + sessionVolume(w, S), 0) } : null,
     running: !!nowWeek,
   }
@@ -148,10 +145,8 @@ export function monthStats(S, ym, today = null) {
 
 const nf = (n, max = 0) => { try { return new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: max }).format(n) } catch (e) { return String(Math.round(n)) } }
 
-/** "October" in the app's language. */
-export const monthName = ym => t(MONTHS_LONG[Number(ym.slice(5, 7)) - 1])
 /** "October 2026", for the story's header pill and the share card. */
-export const monthLabel = ym => `${monthName(ym)} ${ym.slice(0, 4)}`
+export const monthLabel = ym => monthTitle(ym)
 
 /** The line the month goes out on: the first rule that fits, always a kind one. */
 export function funLine(st) {
@@ -170,8 +165,7 @@ export function funLine(st) {
  */
 /** The month's first and last day ('YYYY-MM-DD'), the last no later than `today` when given. */
 export function monthRange(ym, today = null) {
-  const [y, m] = ym.split('-').map(Number)
-  const from = ym + '-01', last = `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`
+  const { from, to: last } = monthSpan(ym)
   return { from, to: today && today >= from && today < last ? today : last }
 }
 

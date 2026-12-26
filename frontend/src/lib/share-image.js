@@ -1,7 +1,7 @@
 // How a picture leaves the app: drawn on a canvas made here, then the OS share sheet in the phone
 // apps, the browser's share sheet where it can share files, or a download. Nothing is uploaded.
 import { MOBILE, shareExportBlob, saveImageToPhotos } from './mobile.js'
-import { t } from './i18n-core.ts'
+import { t, locDigits } from './i18n-core.ts'
 
 /** A canvas of the given size, its context, and a measure(text, weight, size) on it. null without canvas support. */
 export function makeCanvas(width, height, family) {
@@ -11,7 +11,7 @@ export function makeCanvas(width, height, family) {
   if (!ctx) return null
   canvas.width = width
   canvas.height = height
-  const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${family}`; return ctx.measureText(String(text)).width }
+  const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${family}`; return ctx.measureText(locDigits(String(text))).width }
   return { canvas, ctx, measure }
 }
 export const toPng = canvas => new Promise(resolve => {

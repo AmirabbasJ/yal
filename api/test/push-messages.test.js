@@ -43,6 +43,25 @@ test('localizes every server-generated notification in id', () => {
   });
 });
 
+test('localizes every server-generated notification in fa', () => {
+  assert.deepEqual(restTimerPush('fa'), {
+    title: 'استراحت تمام شد 💪',
+    body: 'وقت ست بعدی است.',
+    tag: 'rest-timer',
+  });
+  assert.deepEqual(testPush('fa'), {
+    title: 'openGym',
+    body: 'اعلان آزمایشی ✅ هشدارها این شکلی‌اند.',
+    tag: 'test',
+  });
+  assert.deepEqual(dayReminderPush('fa', { name: 'تمرین A', emoji: '💪' }), {
+    title: '💪 تمرین A برای امروز',
+    body: 'در برنامه‌تان است. شروع کنیم 💪',
+    tag: 'day-reminder',
+  });
+  assert.equal(dayReminderPush('fa', null).title, 'امروز تمرین دارید');
+});
+
 test('keeps the existing English copy as the fallback', () => {
   assert.deepEqual(restTimerPush('fr'), restTimerPush('en'));
   assert.equal(dayReminderPush('unknown', null).title, 'Workout planned today');

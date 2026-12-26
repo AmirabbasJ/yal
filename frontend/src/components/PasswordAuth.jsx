@@ -17,6 +17,7 @@ import { askAddDeviceData } from '../sheets.jsx'
 import { Row, Button } from './ui.jsx'
 import { MOBILE } from '../lib/mobile.js'
 import { oidcOn, oidcLabel, startWebSignIn } from '../lib/oidc.js'
+import { latinDigits } from '../lib/digits.ts'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -130,7 +131,7 @@ export function PasswordSignInSheet({ close, onPasskey }) {
       <div style={{ height: 10 }} />
       {reset ? <>
         <input className="input" name="reset-code" autoComplete="one-time-code" placeholder={t('Reset code')} maxLength={20}
-          value={code} onChange={e => setCode(e.target.value.toUpperCase())} {...field} style={codeStyle} />
+          value={code} onChange={e => setCode(latinDigits(e.target.value).toUpperCase())} {...field} style={codeStyle} />
         <div style={{ height: 10 }} />
         <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('New password')}
           value={next} onChange={e => setNext(e.target.value)} />
@@ -195,7 +196,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     {inviteOnly && <>
       <div style={{ height: 10 }} />
       <input className="input" placeholder={t('Invite code')} maxLength={40} value={code}
-        onChange={e => setCode(e.target.value.toUpperCase())} style={codeStyle} />
+        onChange={e => setCode(latinDigits(e.target.value).toUpperCase())} style={codeStyle} />
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
     <div style={{ height: 10 }} />

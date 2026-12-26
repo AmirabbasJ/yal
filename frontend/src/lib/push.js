@@ -1,5 +1,6 @@
 // Web Push subscribe/unsubscribe — requires a signed-in profile (subscriptions are stored
 // server-side per user, same as everything else under /api).
+import { t } from './i18n-core.ts'
 import { api } from './api.js'
 
 // main.jsx registers the service worker on https only, so on any other origin there is no
@@ -47,11 +48,16 @@ async function shareDeviceId() {
   try { await (await caches.open(DEVICE_CACHE)).put(DEVICE_URL, new Response(id)) } catch { /* no Cache API: the worker sends none, as before */ }
 }
 
+// English in every language that can be picked; the Persian-only app has words (lib/fa-extra.ts).
+const NO_WORKER = 'Service worker not ready'
+const UNSUPPORTED = 'Push notifications are not supported in this browser'
+const NOT_GRANTED = 'Notifications permission was not granted'
+
 // The worker is registered at boot; on https it is there within a moment, but a promise that
 // never settles must not hang a settings screen or the boot path — give it a bounded wait.
 const readyWorker = (ms = 8000) => Promise.race([
   navigator.serviceWorker.ready,
-  new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker not ready')), ms))
+  new Promise((_, reject) => setTimeout(() => reject(new Error(t(NO_WORKER))), ms))
 ])
 
 const post = sub => api('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: sub.toJSON(), deviceId: deviceId() }) })
@@ -77,9 +83,9 @@ async function register(reg, key, sub) {
 }
 
 export async function enablePush() {
-  if (!pushSupported()) throw new Error('Push notifications are not supported in this browser')
+  if (!pushSupported()) throw new Error(t(UNSUPPORTED))
   const perm = await Notification.requestPermission()
-  if (perm !== 'granted') throw new Error('Notifications permission was not granted')
+  if (perm !== 'granted') throw new Error(t(NOT_GRANTED))
   const reg = await readyWorker()
   const { key } = await api('/api/push/public-key')
   const subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) })

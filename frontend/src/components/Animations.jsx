@@ -125,8 +125,9 @@ function packLine(p, id) {
 }
 
 // TestFlight builds (or the title tapped five times): what the native side knows about each pack
-// and whether its sample drawing loads, for a screenshot when a download does not show. Not
-// translated on purpose: it is for the person fixing it.
+// and whether its sample drawing loads, for a screenshot when a download does not show. English
+// on purpose, for the person fixing it, except in the Persian-only app (lib/fa-extra.ts).
+const CHECK_PACKS = 'Check the packs', CHECK_PACKS_SUB = 'State, where they are read from, a sample drawing'
 function PackDetails({ figure }) {
   const [rows, setRows] = useState(null)
   const run = async () => {
@@ -135,8 +136,8 @@ function PackDetails({ figure }) {
     const out = []
     for (const id of ids) { out.push(await diagnose(id)); setRows([...out]) }
   }
-  return <Section title="Details">
-    <Row icon="info" title="Check the packs" subtitle="State, where they are read from, a sample drawing" accessory="chevron" onClick={run} />
+  return <Section title={t('Details')}>
+    <Row icon="info" title={t(CHECK_PACKS)} subtitle={t(CHECK_PACKS_SUB)} accessory="chevron" onClick={run} />
     {rows && <pre className="small dim" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', userSelect: 'text', padding: '8px 12px', margin: 0 }}>
       {rows.length ? rows.map(r => JSON.stringify(r, null, 1)).join('\n\n') : '…'}
     </pre>}

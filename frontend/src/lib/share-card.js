@@ -17,7 +17,7 @@ import { bestSetOf } from './onerm.ts'
 import { sanitizeHr } from './heart-rate.js'
 import { viewEntry, exUnitOf } from './ex-unit.js'
 import { fmtDur, fmtNum, fmtVol, capWords } from './format.ts'
-import { t, tn, exerciseNameClass } from './i18n-core.ts'
+import { t, tn, exerciseNameClass, locDigits } from './i18n-core.ts'
 import { parseColor, mixColor, drawBrand, roundRect, BRAND, accTextOnLight } from './card-draw.js'
 import { isoRun } from './bidi.js'
 import { workoutCardModel, wrapText, fitSize, mapColors, drawView, drawIcon, TROPHY, FLAME, FLAME_COLOR, CARD_FONT } from './workout-card.js'
@@ -69,7 +69,7 @@ const flatSets = sets => sets.flatMap(s => (isSideSet(s) ? [s.sides.L, s.sides.R
  * longest hold or the longest cardio set otherwise. null when nothing was finished.
  */
 export function bestSetLabel(entry, opts = {}) {
-  return isoRun(bestSetText(entry, opts))
+  return locDigits(isoRun(bestSetText(entry, opts)))
 }
 function bestSetText(entry, { unit = 'kg', speedUnit } = {}) {
   const sets = (entry?.sets || []).filter(s => hasCompletedWork(s) && !isWarmupRow(s))
@@ -890,6 +890,7 @@ function paintText(ctx, item, colors, rtl, family) {
   ctx.font = `${item.weight} ${item.size}px ${family}`
   if ('letterSpacing' in ctx) ctx.letterSpacing = item.track ? `${(item.track * item.size).toFixed(1)}px` : '0px'
   // One isolated run per line in Arabic and Persian (lib/bidi.js, as workout-card.js drawText).
-  ctx.fillText(rtl ? isoRun(item.text, true) : item.text, item.x, item.y)
+  const text = locDigits(item.text)
+  ctx.fillText(rtl ? isoRun(text, true) : text, item.x, item.y)
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
 }

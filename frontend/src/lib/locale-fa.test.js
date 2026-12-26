@@ -14,6 +14,7 @@ import persianCatalogue from '../../../catalogue/i18n/fa.json'
 import arabicCatalogue from '../../../catalogue/i18n/ar.json'
 import names from '../exercise-names/fa.js'
 import steps from '../instr/fa.js'
+import descriptions from '../exercise-desc/fa.js'
 import englishSteps from '../instr/en.js'
 import englishDescriptions from '../exercise-desc/en.js'
 
@@ -37,35 +38,36 @@ describe('Persian language selection', () => {
     expect(document.documentElement.dir).toBe('rtl')
     expect(t('Settings')).toBe('تنظیمات')
     expect(t('Save')).toBe('ذخیره')
-    for (const n of [0, 1, 2, 5, 21]) expect(tn('{0} set', '{0} sets', n)).toBe(`${n} ست`)
-    expect(t('Page {0} of {1}', 2, 3)).toBe('صفحه 2 از 3')
+    for (const n of [0, 1, 2, 5, 21]) expect(tn('{0} set', '{0} sets', n)).toBe(`${n.toLocaleString('fa-IR')} ست`)
+    expect(t('Page {0} of {1}', 2, 3)).toBe('صفحه ۲ از ۳')
     await setLang('en')
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
     expect(t('Settings')).toBe('Settings')
   })
 
-  it('uses Gregorian months and Latin digits in dates and numbers', async () => {
+  it('uses Shamsi months and Persian digits in dates and numbers', async () => {
     await setLang('fa')
     expect(dateLocale()).toBe(DATE_LOCALES.fa)
     const formatter = new Intl.DateTimeFormat(dateLocale(), { year: 'numeric', month: 'long', day: 'numeric' })
-    expect(formatter.resolvedOptions().calendar).toBe('gregory')
-    expect(formatter.resolvedOptions().numberingSystem).toBe('latn')
+    expect(formatter.resolvedOptions().calendar).toBe('persian')
+    expect(formatter.resolvedOptions().numberingSystem).toBe('arabext')
     const parts = formatter.formatToParts(new Date(2026, 9, 27, 12))
-    expect(parts.find(p => p.type === 'year').value).toBe('2026')
-    expect(parts.find(p => p.type === 'month').value).toBe('اکتبر')
-    expect(parts.find(p => p.type === 'day').value).toBe('27')
-    expect(new Intl.NumberFormat(dateLocale()).format(62.5)).toBe('62.5')
+    expect(parts.find(p => p.type === 'year').value).toBe('۱۴۰۵')
+    expect(parts.find(p => p.type === 'month').value).toBe('آبان')
+    expect(parts.find(p => p.type === 'day').value).toBe('۵')
+    expect(new Intl.NumberFormat(dateLocale()).format(62.5)).toBe('۶۲٫۵')
   })
 
-  it('prints Persian with RTL layout and Gregorian dates', async () => {
+  it('prints Persian with RTL layout, Shamsi dates and Persian digits', async () => {
     await setLang('fa')
     const html = printShell({ title: t('Training plan'), date: '2026-10-27', body: '<p>62.5 kg</p>' })
     expect(html).toContain('lang="fa" dir="rtl"')
     expect(html).toContain('برنامه تمرینی')
-    expect(html).toContain('2026')
-    expect(html).not.toContain('1405')
-    expect(html).toContain('62.5 kg')
+    expect(html).toContain('۵ آبان ۱۴۰۵')
+    expect(html).toContain('<p>۶۲٫۵ kg</p>')
+    expect(html).toContain('counter(page, persian)')
+    expect(html).toContain('width=device-width, initial-scale=1')
   })
 
   it('keeps small and coach separate when reviewing Persian terminology', async () => {
@@ -84,17 +86,20 @@ describe('Persian language selection', () => {
 })
 
 describe('Persian exercise catalogue', () => {
-  it('matches Arabic name and instruction coverage and generates the source text faithfully', () => {
+  it('covers at least what Arabic covers and generates the source text faithfully', () => {
     const source = persianCatalogue, arabic = arabicCatalogue
     expect(EXERCISE_NAME_LANGS).toContain('fa')
     expect(INSTR_LANGS).toContain('fa')
     expect(idsWith(source, 'name')).toEqual(idsWith(arabic, 'name'))
-    expect(idsWith(source, 'instructions')).toEqual(idsWith(arabic, 'instructions'))
+    expect(idsWith(source, 'instructions')).toEqual(expect.arrayContaining(idsWith(arabic, 'instructions')))
     expect(Object.keys(names).sort()).toEqual(idsWith(source, 'name'))
     expect(Object.keys(steps).sort()).toEqual(idsWith(source, 'instructions'))
     for (const [id, row] of Object.entries(source)) {
       expect(names[id], id).toBe(row.name)
-      expect(row.description, id).toBeUndefined()
+      if (row.description !== undefined) {
+        expect(row.description, id).toMatch(/[پچژگکییء-غف-ي]/u)
+        expect(descriptions[id], id).toBe(row.description)
+      }
       expect(row.name, id).toMatch(/[پچژگکییء-غف-ي]/u)
       if (row.instructions) {
         expect(steps[id], id).toEqual(row.instructions)
@@ -137,7 +142,7 @@ describe('Persian exercise catalogue', () => {
       [/\bpress\b/, /پرس|فشار/], [/\b(?:biceps?|arm) curl\b/, /جلو بازو/],
       [/\brow\b/, /قایقی|زیربغل|روئینگ|کول/], [/\blunge\b/, /لانج|لانژ|لانگز/],
       [/\bplank\b/, /پلانک|تخته/], [/\bdip\b/, /دیپ|پارالل/],
-      [/\bfly\b/, /فلای/], [/\bcrunch\b/, /کرانچ/],
+      [/\bfly\b/, /فلای|قفسه/], [/\bcrunch\b/, /کرانچ/],
     ]
     for (const ex of EXDB) {
       if (!names[ex.id]) continue

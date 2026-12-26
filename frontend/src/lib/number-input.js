@@ -3,14 +3,17 @@
 // The text around a field is formatted by Intl for the UI language (lib/format.js fmtNum), so a
 // German set row read "72,5 kg" next to a field holding "72.5". The field now shows the same
 // decimal separator as that text, taken from the same Intl locale (dateLocale()), so the two can
-// never disagree: German, Russian or French get a comma, English a point, and Arabic, Persian,
-// Bengali and Swiss German keep the Latin digits and the point the app already prints for them.
+// never disagree: German, Russian or French get a comma, English a point, Persian its own digits and
+// "٫" ("۷۲٫۵"), and Arabic, Bengali and Swiss German keep the Latin digits and the point the app
+// already prints for them.
 //
 // Only what is on screen changes. A field hands its owner a plain JavaScript number exactly as
 // before, and the draft it keeps while typing stays in canonical form ("72.5").
 import { dateLocale } from './i18n-core.ts'
+import { latinDigits, persianDigits } from './digits.ts'
 
 const seps = new Map()
+const persian = locale => /^fa\b/.test(locale)
 /** { decimal, group } as Intl writes numbers for `locale` (default: the UI language's). */
 export function numberSeparators(locale = dateLocale()) {
   let s = seps.get(locale)
@@ -22,9 +25,9 @@ export function numberSeparators(locale = dateLocale()) {
         if (p.type === 'group') s.group = p.value
       }
     } catch { /* an engine without the locale: the plain point */ }
-    // A field is one line of Latin digits; a separator from another script (or a digit system the
-    // app does not print) would not match the text beside it, which uses nu-latn throughout.
-    if (!/^[.,]$/.test(s.decimal)) s.decimal = '.'
+    // A field is one line of Latin digits (Persian ones in Persian); a separator from a script the
+    // app does not print would not match the text beside it, which uses nu-latn.
+    if (!/^[.,]$/.test(s.decimal) && !persian(locale)) s.decimal = '.'
     seps.set(locale, s)
   }
   return s
@@ -36,16 +39,9 @@ export function localiseNumber(s, locale) {
   const text = String(s ?? '')
   if (!/^-?\d*\.?\d*$/.test(text)) return text
   const d = decimalSeparator(locale)
-  return d === '.' ? text : text.replace('.', d)
+  const shown = d === '.' ? text : text.replace('.', d)
+  return persian(locale || dateLocale()) ? persianDigits(shown) : shown
 }
-
-// Every decimal digit block a keyboard can produce (Arabic-Indic, Persian, Devanagari, Bengali,
-// Thai, full-width): the zero of each, nine more follow it.
-const ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0e50, 0xff10]
-const latinDigits = s => s.replace(/[٠-٩۰-۹०-९০-৯๐-๙０-９]/g, c => {
-  const cp = c.codePointAt(0)
-  return String(cp - ZEROS.find(z => cp >= z && cp <= z + 9))
-})
 
 /**
  * What was typed or pasted into a number field, as a canonical string: Latin digits and at most
@@ -62,9 +58,15 @@ const latinDigits = s => s.replace(/[٠-٩۰-۹०-९০-৯๐-๙０-９]/g, 
  *                            exactly three digits groups                              -> 1234
  * Anything else with one separator is a decimal ("72,5" pasted into the English app is 72.5).
  * Spaces, apostrophes and the Arabic thousands sign only ever group and are dropped.
+ *
+ * In Persian "٫", "،", "/" and "٬" are read like "," above. All four are typed for the decimal
+ * sign ("۷۲/۵" is how it is written by hand), and dropping one would make 72.5 kg into 725.
  */
-export function canonicalNumber(raw, { bulk = false, locale } = {}) {
-  let s = latinDigits(String(raw ?? ''))
+export function canonicalNumber(raw, { bulk = false, locale = dateLocale() } = {}) {
+  const fa = persian(locale)
+  let s = latinDigits(raw)
+  if (fa) s = s.replace(/[،٬]/g, ',').replace(/\//g, '.')
+  s = s
     .replace(/٫/g, '.')                    // Arabic decimal separator
     .replace(/[^0-9.,]/g, '')
   if (bulk) {
@@ -76,7 +78,8 @@ export function canonicalNumber(raw, { bulk = false, locale } = {}) {
     } else if (dots + commas > 1) {
       if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '')
     } else if (dots + commas === 1) {
-      const { decimal, group } = numberSeparators(locale)
+      // Persian groups with "٬", read as "," by now, and its decimal sign as ".".
+      const { decimal, group } = fa ? { decimal: '.', group: ',' } : numberSeparators(locale)
       const sep = dots ? '.' : ','
       if (sep === group && sep !== decimal && /^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) s = s.replace(sep, '')
     }

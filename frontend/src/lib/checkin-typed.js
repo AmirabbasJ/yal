@@ -4,6 +4,7 @@
 // QR text have none, so they are typed twice and both have to match. The result is drawn big for
 // a side-by-side look against the card before it is saved.
 import { encodeBars, eanValid } from './barcode.js'
+import { latinDigits } from './digits.ts'
 
 export const TYPED_FMTS = ['ean13', 'upca', 'ean8', 'code128', 'code39', 'qrcode']
 const DIGITS = { ean13: 13, upca: 12, ean8: 8 }
@@ -15,7 +16,7 @@ export const hasCheckDigit = fmt => fmt in DIGITS
 
 /** What the person typed, as the code will store it: digits only for EAN/UPC, upper case for Code 39. */
 export function normalizeTyped(raw, fmt) {
-  const s = String(raw ?? '')
+  const s = latinDigits(raw)
   if (hasCheckDigit(fmt)) return s.replace(/[\s-]/g, '')
   if (fmt === 'code39') return s.trim().toUpperCase()
   return s.trim()
