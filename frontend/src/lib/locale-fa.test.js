@@ -186,9 +186,12 @@ describe('Persian exercise catalogue', () => {
 
   it('retains English instructions, descriptions, and custom names when untranslated', async () => {
     await setLang('fa')
-    _setDetails(englishSteps, englishDescriptions, null)
-    const untranslated = EXDB.find(e => !steps[e.id] && englishSteps[e.id])
-    expect(instrFor(untranslated)).toEqual(englishSteps[untranslated.id])
+    // Every catalogue exercise has Persian steps now, so the fallback needs one only English knows.
+    const untranslated = { id: 'english-only', n: 'English only' }
+    expect(steps[untranslated.id]).toBeUndefined()
+    const englishOnly = ['Stand tall.', 'Sit down.']
+    _setDetails({ ...englishSteps, [untranslated.id]: englishOnly }, englishDescriptions, null)
+    expect(instrFor(untranslated)).toEqual(englishOnly)
     expect(instrTranslated(untranslated)).toBe(false)
     const described = EXDB.find(e => englishDescriptions[e.id])
     expect(descFor(described)).toBe(englishDescriptions[described.id])
