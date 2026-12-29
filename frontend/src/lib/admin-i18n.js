@@ -2,6 +2,8 @@ import { getLang } from './i18n-core.ts'
 import fa from '../admin-locales/fa.ts'
 import it from '../admin-locales/it.js'
 import zh from '../admin-locales/zh.ts'
+import { APP_LANG } from './app-lang.ts'
+import { brandText } from './brand.ts'
 
 // Operator-only dashboard packs. English is the source and remains the fallback for any key a
 // pack does not carry.
@@ -13,6 +15,7 @@ export const adminHasPack = lang => !!PACKS[lang]
 export function adminT(source, ...args) {
   const pack = PACKS[getLang()]
   let value = (pack && pack[source]) || source
+  if (APP_LANG === 'fa') value = brandText(source, value)
   for (let i = 0; i < args.length; i++) value = value.replaceAll('{' + i + '}', () => String(args[i]))
   return value
 }

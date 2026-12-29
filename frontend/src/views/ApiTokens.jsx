@@ -1,3 +1,4 @@
+import { docUrl } from '../lib/brand.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -13,7 +14,7 @@ import { Section, Row, SelectRow, Button, TextField } from '../components/ui.jsx
    over MCP, a planner, a script), each seeing and changing only what is ticked, revoked here. The
    server keeps only a hash, so a new token is shown once. */
 
-export const MCP_REMOTE_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/MCP_REMOTE.md'
+export const MCP_REMOTE_DOCS = docUrl('docs/MCP_REMOTE.md')
 export const ICON = { workouts: 'dumbbell', plans: 'calendar', bodyweight: 'scale', measurements: 'ruler', notes: 'pencil' }
 export const TINT = { workouts: 'var(--green)', plans: 'var(--orange)', bodyweight: 'var(--teal)', measurements: 'var(--indigo)', notes: 'var(--yellow)' }
 const sheet = render => useUI.getState().openSheet(render)
@@ -51,7 +52,7 @@ export default function ApiTokensPage() {
       <Row icon="plus" iconTint="var(--acc)" title={t('New token')} onClick={add} />
     </Section>
     {tokens.length > 1 && <Section><Row icon="trash" danger title={t('Revoke all tokens')} onClick={revokeAll} /></Section>}
-    <p className="sect-f">{t('How to connect an assistant:')} <a href={MCP_REMOTE_DOCS} target="_blank" rel="noopener noreferrer">docs/MCP_REMOTE.md</a></p>
+    {MCP_REMOTE_DOCS && <p className="sect-f">{t('How to connect an assistant:')} <a href={MCP_REMOTE_DOCS} target="_blank" rel="noopener noreferrer">docs/MCP_REMOTE.md</a></p>}
   </>
 }
 

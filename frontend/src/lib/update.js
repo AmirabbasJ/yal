@@ -13,9 +13,9 @@ import { logRequest } from './net-log.js'
 import { MOBILE } from './mobile.js'
 import { APK_VARIANTS, APK_VARIANT } from './apk-variant.js'
 
-// Which repository's releases update this build: openGym's own, unless the build names another —
-// a fork passes VITE_UPDATE_REPO=someone/openGym so its phones update from its own releases.
-export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || 'DuarteSantos8/openGym'
+// Which repository's releases update this build: the one VITE_UPDATE_REPO names (lib/brand.ts), or
+// none. Never openGym's: its APK would replace Yal with the original app.
+export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || ''
 const REPO = updateRepo()
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`
@@ -64,6 +64,7 @@ export async function checkForUpdate() {
   return cached
 }
 async function fetchLatest() {
+  if (!REPO) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }
   const res = await fetch(LATEST_URL, { headers: { Accept: 'application/vnd.github+json' } })
   // 404: the repository has no published release yet
   if (res.status === 404) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }

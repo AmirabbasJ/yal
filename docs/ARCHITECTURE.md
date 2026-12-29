@@ -1,4 +1,4 @@
-# How openGym fits together
+# How Yal fits together
 
 A map of the code for people about to change it. For running an instance, read
 [SELF_HOSTING.md](SELF_HOSTING.md); for the phone apps, [MOBILE.md](MOBILE.md) and
@@ -60,7 +60,7 @@ in a file in the app's private storage (MOBILE.md explains the modes).
 | `catalogue/` | The exercise database: one JSON per exercise, translations, the licensed 180 px media |
 | `mcp/` | Optional MCP server for AI clients: reads the data folder, `log_workout` saves through the API |
 | `scripts/` | Build and release helpers, see [scripts/README.md](../scripts/README.md) |
-| `website/` | opengym.ch, plain HTML |
+| `website/` | the Yal website, plain HTML |
 | `helm/`, `kubernetes/`, `contrib/nix/` | Other ways to deploy |
 
 ## Frontend
@@ -190,11 +190,10 @@ packages are put together and signed on the release machine (`scripts/android/bu
 flowchart LR
   PR[Pull request] --> T["GitHub Actions<br/>test.yml, catalogue.yml, ios.yml"]
   T --> MAIN[main]
-  MAIN --> MIR["mirror.yml"] --> GL["GitLab mirror CI<br/>tests, image checks, scans, SBOMs"]
   MAIN --> PG["pages.yml<br/>demo"]
   REL[Published release] --> DP["docker-publish.yml<br/>GHCR images"]
   RM["Release machine"] --> ART["APK, AAB, IPA<br/>signed locally"]
 ```
 
-GitHub is the home of the project. GitLab is a fast-forward-only mirror. Release steps are in
+Release steps are in
 [APP_STORES.md](APP_STORES.md) and the [changelog](../CHANGELOG.md) format is described at its top.

@@ -1,3 +1,4 @@
+import { docUrl } from '../lib/brand.ts'
 import { offlineBuild } from '../lib/build-caps.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -32,8 +33,8 @@ import { getCalendar } from '../lib/api-tokens.js'
    webhooks are new, and they live on the server (api/integrations). lib/integrations.js decides
    which card shows where; this file only draws them. */
 
-export const MCP_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/mcp/README.md'
-export const INTEGRATIONS_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/INTEGRATIONS.md'
+export const MCP_DOCS = docUrl('mcp/README.md')
+export const INTEGRATIONS_DOCS = docUrl('docs/INTEGRATIONS.md')
 
 const sheet = render => useUI.getState().openSheet(render)
 const nameOf = card => (card.translate ? t(card.name) : card.name)
@@ -178,7 +179,7 @@ export default function IntegrationsPage({ android = false, ios = false }) {
         if (status === 'server') return infoSheet(card, t('The MCP server runs next to your own openGym server and reads your data there.'), MCP_DOCS)
         // A server with scoped tokens: the token page, where the address and the keys are.
         if (tokens) return nav('/settings/api-tokens')
-        return window.open(MCP_DOCS, '_blank', 'noopener')
+        return MCP_DOCS ? window.open(MCP_DOCS, '_blank', 'noopener') : open(card)
       default:
     }
   }
@@ -204,8 +205,6 @@ export default function IntegrationsPage({ android = false, ios = false }) {
         {cat.cards.map(card => <Card key={card.id} card={card} onOpen={() => open(card)} onAction={() => act(card)} />)}
       </Section>
       {cat.id === 'health' && <WorksWith platform={platform} nav={nav} />}
-      {/* openRunning has no app yet (docs/dev/SISTER_APPS.md): said once, no fake Connect button. */}
-      {cat.id === 'sister' && <p className="sect-f intg-intro">{t('openRunning is on its way. Until it lands, runs and matches come in from Apple Health or Health Connect.')}</p>}
     </div>)}
     {tokens && <Section footer={t('For AI assistants over MCP, planners and scripts. Each sees only what you tick.')}>
       <Row icon="key" iconTint="var(--purple)" title={t('API tokens')} accessory="chevron" onClick={() => nav('/settings/api-tokens')} />
@@ -347,7 +346,7 @@ function WebhookList({ close, server, lan, toast }) {
       </>}
     <div className="sect-b intg-acts">
       {list.length > 0 && list.length < max && <ActRow icon="plus" label={t('Add a webhook')} onClick={add} />}
-      <ActRow icon="info" label={t('What gets sent')} onClick={() => window.open(INTEGRATIONS_DOCS, '_blank', 'noopener')} />
+      {INTEGRATIONS_DOCS && <ActRow icon="info" label={t('What gets sent')} onClick={() => window.open(INTEGRATIONS_DOCS, '_blank', 'noopener')} />}
     </div>
     {/* refresh hook for the tests and for a sheet that outlives a change */}
     <span hidden data-reload onClick={reload} />

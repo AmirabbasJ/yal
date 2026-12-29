@@ -91,7 +91,7 @@
     <string name="not_now">اکنون نه</string>
     <string name="not_synced">هنوز همگام نشده</string>
     <string name="notif_running">تمرین در جریان است. برای برگشتن بزن.</string>
-    <string name="open_phone_once">یک بار openGym را روی گوشی باز کن تا روال‌هایت اینجا بیایند.</string>
+    <string name="open_phone_once">یک بار یل را روی گوشی باز کن تا روال‌هایت اینجا بیایند.</string>
     <string name="overview">نمای کلی</string>
     <string name="personal_records">رکوردهای شخصی</string>
     <string name="phone_away">گوشی در دسترس نیست. ست‌هایت اینجا منتظرند.</string>
@@ -135,7 +135,7 @@
     <string name="volume">حجم تمرین</string>
     <string name="waiting_sync">در انتظار همگام‌سازی</string>
     <string name="warmup">گرم‌کردن</string>
-    <string name="week_streak">هفته‌های پیاپی</string>
+    <string name="week_streak">زنجیره هفتگی</string>
     <string name="weight">وزن</string>
     <string name="workout">تمرین</string>
     <string name="workout_saved">تمرین ذخیره شد</string>

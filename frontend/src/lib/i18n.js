@@ -3,6 +3,7 @@
 // the browser: `setLang` (which lazy-loads locale packs via import.meta.glob) and the React
 // subscription hook `useLang`.
 
+import { brandPack } from './brand.ts'
 import { useSyncExternalStore } from 'react'
 import { APP_LANG } from './app-lang.ts'
 import {
@@ -77,7 +78,7 @@ export async function setLang(l, showEn, enOnly) {
     base === 'en' || !EXERCISE_NAME_LANGS.includes(base) ? null : pack(exerciseNamePacks, '../exercise-names/' + base + '.js', null),
     APP_LANG === 'fa' ? import('./fa-extra.ts').then(m => m.default, () => null) : null,
   ])
-  _setLangState(l, extra ? { ...dict, ...extra } : derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), show, only)
+  _setLangState(l, extra ? brandPack({ ...dict, ...extra }) : derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), show, only)
   if (detailsLoaded) loadDetails()
   document.documentElement.lang = l
   document.documentElement.dir = RTL_LANGS.has(l) ? 'rtl' : 'ltr'

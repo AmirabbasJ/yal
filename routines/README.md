@@ -1,12 +1,7 @@
 # Community routines
 
-The plans on [opengym.ch/routines](https://opengym.ch/routines/), one file each. The site, the
-app's routines index (`index.json`, read by the AI Coach) and the "Copy to openGym" links are all
-built from these files, so a routine merged here is live after the next site deploy.
-
-Most routines arrive through the [submit page](https://opengym.ch/routines/submit/): a person
-reviews each one and approved ones land on the `routines-inbox` branch as a ready file. You can
-also open a pull request with a file yourself.
+Workout plans, one file each, from openGym and its community. `node scripts/routines/build.mjs` turns them
+into an index and pages (docs/ROUTINES_LIBRARY.md). Yal's website does not publish them.
 
 ## Folders
 

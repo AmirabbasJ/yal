@@ -139,5 +139,5 @@ export default defineConfig({
   // Gives happy-dom tests a working localStorage on Node 24+ (#733).
   // The suite is written against English and every other language, so it runs without the
   // Persian-only lock (src/lib/app-lang.ts); src/lib/app-lang.test.js and friends put it on.
-  test: { env: { VITE_APP_LANG: '' }, setupFiles: ['./src/test-setup.js'] }
+  test: { env: { VITE_APP_LANG: '', VITE_UPDATE_REPO: 'example/yal' }, setupFiles: ['./src/test-setup.js'] }
 })

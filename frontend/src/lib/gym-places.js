@@ -17,6 +17,7 @@
 // Tiles: OpenStreetMap's standard tiles (tile usage policy: attribution shown, no bulk download,
 // the app's own requests only). Dark mode darkens them on the phone (a CSS filter, index.css
 // .gym-map), so no second tile provider and no API key: CARTO's dark basemaps now need a key.
+import { APP_NAME_LATIN, SOURCE_URL } from './brand.ts'
 import { offlineBuild } from './build-caps.js'
 import { MOBILE } from './mobile.js'
 import { getLang } from './i18n.js'
@@ -24,7 +25,7 @@ import { nativeFetch } from './capacitor-fetch.js'
 
 export const NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 export const PHOTON = 'https://photon.komoot.io'
-export const USER_AGENT = 'openGym/' + (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev') + ' (gym reminder; +https://opengym.ch)'
+export const USER_AGENT = APP_NAME_LATIN + '/' + (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev') + ' (gym reminder' + (SOURCE_URL && '; +' + SOURCE_URL) + ')'
 export const TILES = Object.freeze({
   url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   maxZoom: 19,

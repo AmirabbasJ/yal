@@ -16,6 +16,7 @@ import { searchSettings } from '../views/settings-pages.js'
 import { watchExtras } from './watch-sync.ts'
 import { useStore, freshState } from '../store/useStore.js'
 import LanguageChip from '../components/LanguageChip.jsx'
+import { adminT } from './admin-i18n.js'
 import extra from './fa-extra.ts'
 import fa from '../locales/fa.js'
 
@@ -58,6 +59,11 @@ describe('Persian only', () => {
     const titles = searchSettings('language', { langPick: false, nameLang: false }).map(h => h.title)
     for (const gone of ['Language', 'English exercise names', 'English names only']) expect(titles).not.toContain(gone)
     expect(t('Units & language')).not.toContain('زبان')
+  })
+  it('calls itself Yal, and openGym only where openGym is meant', () => {
+    expect(t('Made with openGym')).toBe('ساخته شده با یل')
+    expect(adminT('Routines library')).toMatch(PERSIAN)
+    expect(t('openGym animation or other licensed stuff')).toContain('openGym')
   })
   it('names the starter routines in Persian', () => {
     for (const id of Object.keys(STARTER_PLANS)) {

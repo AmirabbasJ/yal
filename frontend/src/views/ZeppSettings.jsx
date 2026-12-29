@@ -2,6 +2,7 @@
 // the watches paired. The watch's Side Service lives in the Zepp app, so it reaches openGym through
 // this server (lib/watch-relay.js, docs/ZEPP_OS.md): the code below goes into the openGym watch
 // app's settings page in the Zepp app, with the server's address.
+import { docUrl } from '../lib/brand.ts'
 import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
 import { Section, Row, Button } from '../components/ui.jsx'
@@ -15,7 +16,7 @@ import { useUI } from '../store/useUI.js'
 import { connectServer } from '../components/ServerSync.jsx'
 
 // How to put the watch app on the watch while it is not in the Zepp App Store (docs/ZEPP_OS.md).
-export const ZEPP_INSTALL_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/ZEPP_OS.md#installing-it'
+export const ZEPP_INSTALL_DOCS = docUrl('docs/ZEPP_OS.md#installing-it')
 
 /** The address the Zepp app's settings page wants: the paired server, else this page's own. */
 const pairedServer = () => { try { return remoteAuth() } catch { return null } }
@@ -29,8 +30,8 @@ export function serverAddress (remote = pairedServer(), loc = typeof location !=
 // with the way it installs until then.
 function StoreNote () {
   return <Section footer={t('openGym isn’t in the Zepp App Store yet. Until it is, the watch app goes on through the Zepp app’s developer mode. The guide walks you through it.')}>
-    <Row icon="info" iconTint="var(--blue)" title={t('Install the watch app')} accessory="chevron"
-      onClick={() => window.open(ZEPP_INSTALL_DOCS, '_blank', 'noopener,noreferrer')} />
+    {ZEPP_INSTALL_DOCS && <Row icon="info" iconTint="var(--blue)" title={t('Install the watch app')} accessory="chevron"
+      onClick={() => window.open(ZEPP_INSTALL_DOCS, '_blank', 'noopener,noreferrer')} />}
   </Section>
 }
 

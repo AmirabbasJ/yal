@@ -10,7 +10,7 @@ import { reportPrintHTML } from './report-print.js'
 import { monthStats, monthCards, monthExtras } from './month-story.js'
 
 // A stand-in openNutrition: the summary it serves today (opennutrition.summary.v1), plus the
-// additive fields of docs/dev/SISTER_APPS.md (proteinMeals, fasting) and the pairing redeem.
+// additive fields of openNutrition's docs (proteinMeals, fasting) and the pairing redeem.
 function mockNutrition({ code = 'GYM12345', token = 'on_' + 'a'.repeat(32), extras = true, status = 200 } = {}) {
   const asked = []
   const fetchFn = async (url, init = {}) => {

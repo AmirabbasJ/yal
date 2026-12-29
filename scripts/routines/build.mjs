@@ -44,8 +44,8 @@ export function navFrom(html, base) {
   }
   return current => nav
     .replace(/src="icon-180\.png"/g, 'src="/icon-180.png"')
-    .replace('<a class="ql site" href="/docs.html">', `<a class="ql site" href="${base}"${cur(current)}>Routines</a>\n    <a class="ql site" href="/docs.html">`)
-    .replace('<a class="nl" href="/docs.html">', `<a class="nl" href="${base}"${cur(current)}>Routines</a>\n    <a class="nl" href="/docs.html">`)
+    .replace('<a class="ql site" href="/#faq">', `<a class="ql site" href="${base}"${cur(current)}>Routines</a>\n    <a class="ql site" href="/#faq">`)
+    .replace('<a class="nl" href="/#faq">', `<a class="nl" href="${base}"${cur(current)}>Routines</a>\n    <a class="nl" href="/#faq">`)
 }
 
 export function build(opts, root = ROOT) {

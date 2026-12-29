@@ -4,45 +4,18 @@ Short answers, with a link to the long one.
 
 ### What does it cost?
 
-Nothing. openGym is open source under the AGPL: no subscription, no paid tier, no ads. If you'd like
-to support it anyway, there's [Buy Me a Coffee](https://buymeacoffee.com/duartesantos).
+Nothing. Yal is open source under the AGPL: no subscription, no paid tier, no ads.
 
 ### Do I need my own server?
 
-No, there are three ways to use it:
+To sync between devices, yes: `docker compose up -d --build` on any machine with Docker. See
+[SELF_HOSTING.md](SELF_HOSTING.md). On someone else's instance you can also continue without an account;
+your data then stays in that one browser.
 
-- **Try it:** the [online demo](https://opengym.ch/demo/) runs entirely in your
-  browser with example data.
-- **Phone only:** the Android app needs no server and no account; everything stays on the phone.
-  See [MOBILE.md](MOBILE.md).
-- **Your own instance:** `docker compose up` on any machine with Docker gives you sync between
-  devices and profiles for friends and family. See [SELF_HOSTING.md](SELF_HOSTING.md).
+### Is there a phone app?
 
-### Is there an iPhone app?
-
-Yes: [openGym is in the App Store](https://apps.apple.com/app/id6822275400), for iPhone and Apple
-Watch, in every App Store country. It works on the phone alone or connected to your own server.
-You can also add a self-hosted openGym to your home screen from Safari (a full PWA that works
-offline), or build the app onto your own phone with Xcode; both are in [MOBILE.md](MOBILE.md).
-
-### Is it on Google Play?
-
-In closed testing since November 2026: Google wants 12 testers for 14 days before it lets everyone
-in. Join the [tester group](https://groups.google.com/g/opengym-testers/about), then
-[opt in](https://play.google.com/apps/testing/ch.duartesantos.opengym). Until it is public the signed
-APK is the way to go. It's published with a `.sha256` next to every release, comes in three sizes
-(Standard, Plus, HD) and updates itself, plus openGym Offline, a build with no internet permission at
-all. Get it from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or
-[opengym.ch](https://opengym.ch).
-
-### Which watches work?
-
-Three, with one design: the Apple Watch (it comes with the App Store app), Wear OS watches (the
-Play test, or `openGym-WearOS-watch-only-X.Y.Z.apk` from the GitHub release next to the phone APK (on the watch only: on a phone it replaces the phone app), see
-[WEAR_OS.md](WEAR_OS.md)) and Garmin watches (the
-[Connect IQ Store](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08), with openGym
-1.4.5 or later on the phone, see [GARMIN.md](GARMIN.md)). The phone runs the workout and the watch
-follows it. The F-Droid build and openGym Offline have no watch link.
+Not published yet. Add Yal to your home screen from the browser: it opens full screen and works
+offline. The code can also be built into Android, iPhone and watch apps; see [MOBILE.md](MOBILE.md).
 
 ### Where is my data?
 
@@ -57,13 +30,6 @@ Your instance has no telemetry and phones home to nobody. The exercise pictures 
 inside the web image, so not even those are downloaded. The AI coach, if an admin turns it on, sends
 the training data it needs to the provider you configured; [AI_COACH.md](AI_COACH.md) lists exactly
 what. Push notifications go through your browser's push service, as all web push does.
-
-### Was openGym written with AI?
-
-It's developed with [Claude Code](https://claude.com/claude-code), Anthropic's coding agent, and a
-large share of the code, tests and docs is drafted that way. The maintainer decides what goes in,
-reviews it, and tests every release on a staging instance and on real phones. The longer answer is in
-the [README](../README.md#how-opengym-is-built).
 
 ### Does the app itself use AI?
 
@@ -96,7 +62,7 @@ invite-only and give yourself an admin dashboard; see
 
 ### How do I update?
 
-`git pull && docker compose pull && docker compose up -d`. Your data is untouched. See
+`git pull && docker compose up -d --build`. Your data is untouched. See
 [updating](SELF_HOSTING.md#8-updating).
 
 Then update the app on every device that syncs. A phone still on v1.3.9 or older keeps syncing,
@@ -113,12 +79,6 @@ an exercise and something measured. See [DATA_IMPORTS.md](DATA_IMPORTS.md).
 ### Can I reuse the exercise images in my own project?
 
 No. They are © Aliaksandr Makatserchyk, Gym visual, licensed for use in openGym only and not covered
-by openGym's license. Anything outside openGym needs your own licence from
+by the AGPL. Anything else needs your own licence from
 [gymvisual.com](https://gymvisual.com/). Details in [NOTICE.md](../NOTICE.md). The exercise text in
-[catalogue/](../catalogue/README.md) is a different story: that's openGym's, and fixes are welcome.
-
-### Where do I ask something that isn't here?
-
-The [Discord](https://discord.gg/e62jY6fwVb) for a quick answer,
-[Discussions](https://github.com/DuarteSantos8/openGym/discussions) if the next person should be
-able to find it, [Issues](https://github.com/DuarteSantos8/openGym/issues) for a bug.
+[catalogue/](../catalogue/README.md) is a different story: that is under the AGPL.

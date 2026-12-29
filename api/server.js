@@ -17,7 +17,7 @@ import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
 import { startCadence } from './coach/cadence.js';
 import { startWarmup } from './coach/warmup.js';
-import { shownLang } from './app-lang.js';
+import { APP_NAME, shownLang } from './app-lang.js';
 import { dayReminderPush, nudgePush, restTimerPush, testPush } from './push-messages.js';
 import { reminderOf as checkinReminderOf, dueKeys as checkinDueKeys, dueKind as checkinDueKind, checkinPush } from './checkin-reminder.js';
 import { verifyError, isMisconfigured, originHint } from './verify-error.js';
@@ -75,7 +75,7 @@ const ORIGIN = process.env.ORIGIN || 'http://localhost:8080';
 const BASE_PATH = String(process.env.BASE_PATH || '').trim().replace(/\/+$/, '');
 const APP_BASE = BASE_PATH && !BASE_PATH.startsWith('/') ? '/' + BASE_PATH : BASE_PATH;
 const APP_ORIGIN = ORIGIN.replace(/\/+$/, '') + APP_BASE;
-const RP_NAME = process.env.RP_NAME || 'openGym';
+const RP_NAME = process.env.RP_NAME || APP_NAME;
 // Admin dashboard (issue): admins are matched by uid (or the admin flag FIRST_USER_ADMIN sets);
 // INVITE_ONLY gates new signups behind a code the admin generates. Off by default, so a fresh
 // self-hosted instance stays open.

@@ -24,7 +24,10 @@ COPY frontend/ ./
 # image built between two releases calls itself the same thing, and "which build are you running?"
 # cannot be answered from the phone. Unset, the app reports package.json's version as before.
 ARG APP_BUILD=""
-RUN APP_BUILD="$APP_BUILD" npm run build
+# Yal (src/lib/brand.ts): the repository whose source this is, and the address on shared pictures.
+ARG VITE_UPDATE_REPO=""
+ARG VITE_SITE=""
+RUN APP_BUILD="$APP_BUILD" VITE_UPDATE_REPO="$VITE_UPDATE_REPO" VITE_SITE="$VITE_SITE" npm run build
 
 # nginx/nginx-unprivileged, not nginxinc/: upstream moved its Docker Hub repository in October 2026
 # (nginxinc/docker-nginx-unprivileged#428) and stopped pushing to the old name at 1.31.7, so
@@ -63,7 +66,7 @@ ARG VCS_REF=dev
 ARG BUILD_DATE=unknown
 
 LABEL maintainer="Duarte Santos https://github.com/DuarteSantos8" \
-    org.opencontainers.image.title="opengym-web" \
+    org.opencontainers.image.title="yal-web" \
     org.opencontainers.image.description="Frontend for Self-hosted gym & body-weight tracker — plan routines, log workouts (supersets & cardio too), track your weight and progress, passkey login. Your data, your server." \
     org.opencontainers.image.source="https://github.com/DuarteSantos8/openGym" \
     org.opencontainers.image.url="https://opengym.ch" \
@@ -134,7 +137,7 @@ ENV MCP_PORT=3100
 # device talks to the provider the person chose, an Ollama on their LAN included, and the update
 # check asks GitHub. Behind a proxy that injects a script of its own (analytics), set this to a
 # policy that allows it, or to "frame-ancestors 'none'" for the old header.
-ENV CONTENT_SECURITY_POLICY="default-src 'self'; script-src 'self' 'sha256-4XU+RlHnXbwBva68A3y/c90mpqrbYRH4k5pWEPft7DE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: http:; worker-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+ENV CONTENT_SECURITY_POLICY="default-src 'self'; script-src 'self' 'sha256-qUreHNomsUbjPqWoT5NQjO3lLiLihUNAkNSPD1fwg/M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: http:; worker-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 # Probe the port nginx was actually told to listen on (NGINX_PORT is configurable, so a
 # hardcoded http://localhost/ breaks on any instance that changed it), and address it as

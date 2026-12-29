@@ -1,4 +1,4 @@
-/* openGym project site.
+/* Yal project site.
    Dark on purpose: the app is pure black with a green accent, and a light site in
    front of it would be a different product. Everything here is hand-written — no
    framework, no build step, one stylesheet for all three pages. */
@@ -142,21 +142,15 @@ nav {
   padding-top: env(safe-area-inset-top);
 }
 .nav-in { display: flex; align-items: center; height: 54px; gap: 16px; }
-/* The logo (assets/logo/opengym-logo-dark.svg): the mark 1.07x the type high and 0.2x the type
-   before the word, its middle 0.36x the type above the baseline; "Gym" and the mark in brand green. */
 .brand {
-  display: flex; align-items: center;
+  display: flex; align-items: center; gap: .4em;
   align-self: stretch;                 /* the whole bar height is the tap target */
-  font-size: 19px; font-weight: 700; letter-spacing: -.036em; color: #eef1f6;
-  margin-right: auto; direction: ltr;
+  font-size: 21px; font-weight: 800; color: #eef1f6;
+  margin-inline-end: auto;
 }
 .brand:hover { text-decoration: none; }
 .brand-word { white-space: nowrap; }
-.brand-word span { color: #a3e635; }
-.brand-mark {
-  height: 1.07em; width: calc(1.07em * 352 / 174); flex: none; fill: #a3e635;
-  margin-right: .2em;
-}
+.brand-mark { height: 1.05em; width: calc(1.05em * 140 / 94); flex: none; fill: #a8ef27; }
 
 /* One header, everywhere. Every page carries this identical set of links in this
    identical order; which page you are on is marked at runtime with aria-current,
@@ -168,8 +162,6 @@ nav {
   transition: color .2s var(--ease);
 }
 .nav-quick .ql:hover { color: var(--fg); text-decoration: none; }
-.nav-quick .ql [data-gh], .nav-quick .ql [data-dc] { font-variant-numeric: tabular-nums; color: var(--fg-3); }
-.nav-quick .ql:hover [data-gh], .nav-quick .ql:hover [data-dc] { color: var(--fg-2); }
 .nav-quick .cta {
   color: var(--acc-ink); background: var(--acc); font-weight: 600; font-size: 14px;
   padding: 7px 15px; border-radius: 999px;
@@ -177,44 +169,8 @@ nav {
 .nav-quick .cta:hover { background: #b8ee5e; text-decoration: none; }
 .nav-quick .ql[aria-current="page"] { color: var(--fg); }
 
-/* The one link up here that asks for something instead of offering it — but it
-   looks like every other link in the bar: same grey, no pill, just the cup in
-   front of the words. The only button up here is and stays the download. */
-.nav-quick .coffee { display: inline-flex; align-items: center; gap: 7px; }
-.nav-quick .coffee svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
-
-/* One line at every width. GitHub and Discord are their marks with the count beside them,
-   in a small pill (the word stays in the markup at font-size 0, so screen readers still
-   hear "GitHub, 20.4k"); the coffee is its cup alone until there is room for the words.
-   No link up here may ever break onto a second line. */
+/* One line at every width: no link up here may ever break onto a second line. */
 .nav-quick > a { white-space: nowrap; flex: none; }
-.nav-quick .ql[href^="https://github.com/"], .nav-quick .ql[href^="https://discord.gg/"] {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
-  font-size: 0; border-radius: 999px; background: var(--surface-2);
-  transition: color .2s var(--ease), background-color .2s var(--ease);
-}
-.nav-quick .ql[href^="https://github.com/"]:hover, .nav-quick .ql[href^="https://discord.gg/"]:hover { background: #222327; }
-.nav-quick .ql[href^="https://github.com/"]::before, .nav-quick .ql[href^="https://discord.gg/"]::before {
-  content: ""; width: 16px; height: 16px; flex: none; background: currentColor;
-  -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
-}
-.nav-quick .ql[href^="https://github.com/"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E"); }
-.nav-quick .ql[href^="https://discord.gg/"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.1 13.1 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z'/%3E%3C/svg%3E"); }
-.nav-quick .ql [data-gh], .nav-quick .ql [data-dc] { font-size: 13px; font-weight: 500; color: var(--fg-2); }
-.nav-quick .ql [data-gh]:empty, .nav-quick .ql [data-dc]:empty { display: none; }
-@media (max-width: 999.98px) {
-  .nav-quick .ql[href^="https://github.com/"], .nav-quick .ql[href^="https://discord.gg/"] { display: none; }
-}
-/* The smallest phones: the cup steps into the sheet (it is there, spelled out, anyway). */
-@media (max-width: 359.98px) {
-  .nav-in .nav-quick .coffee { display: none; }
-  .nav-in { gap: 10px; }
-  .nav-in .nav-toggle { margin-right: -4px; flex: none; }
-}
-@media (min-width: 1000px) and (max-width: 1439.98px) {
-  .nav-quick .coffee span { display: none; }
-  .nav-quick .coffee svg { width: 18px; height: 18px; }
-}
 @media (min-width: 1000px) and (max-width: 1199.98px) {
   .nav-quick { gap: 14px; }
   .nav-quick .cta { padding: 7px 13px; }
@@ -223,7 +179,7 @@ nav {
 .nav-toggle {
   display: none;
   position: relative;
-  width: 44px; height: 44px; margin-right: -11px;
+  width: 44px; height: 44px; margin-inline-end: -11px;
   align-items: center; justify-content: center;
   border-radius: 10px; cursor: pointer;
 }
@@ -234,13 +190,6 @@ nav {
 @media (max-width: 999.98px) {
   .nav-quick .ql { display: none; }
   .nav-toggle { display: flex; }
-
-  /* …except the coffee, which stays in the bar as its cup alone, on the right
-     beside the download — same grey as everything else up here. It is in the
-     sheet as well, spelled out; two ways to the same page is fine for this one. */
-  .nav-quick .coffee { display: inline-flex; padding: 9px; margin: -9px -5px; }
-  .nav-quick .coffee span { display: none; }
-  .nav-quick .coffee svg { width: 21px; height: 21px; }
 }
 .nav-toggle span {
   position: absolute; width: 18px; height: 1.5px; border-radius: 2px; background: var(--fg);
@@ -287,10 +236,6 @@ body.menu-open .navsheet {
 .navsheet .nl:last-of-type { border-bottom: 0; }
 .navsheet .nl:hover { text-decoration: none; background: rgba(255, 255, 255, .05); }
 .navsheet .nl[aria-current="page"] { color: var(--acc); }
-.navsheet .nl [data-gh], .navsheet .nl [data-dc] { color: var(--fg-3); font-size: 14px; font-variant-numeric: tabular-nums; }
-/* The cup sits where the star count and the member count sit: hard right, in the
-   same quiet grey — the row reads "Buy me a coffee ……… ☕". */
-.navsheet .coffee svg { width: 19px; height: 19px; fill: var(--fg-3); flex: none; }
 /* No second Download button in here: the bar keeps its own at every width, a
    finger-width above, and two identical green calls to action is one too many. */
 
@@ -695,7 +640,7 @@ section { padding: var(--sec) 0 0; }
 @media (max-width: 620px) { .spec-cells { grid-template-columns: repeat(2, 1fr); } }
 
 /* ------------------------------------------------------------- the link quad
-   Four places openGym lives, as one block of four. Each pad is the whole link, so
+   Four places it lives, as one block of four. Each pad is the whole link, so
    the target is the card and not the words in it. */
 
 .quad {
@@ -789,10 +734,10 @@ footer {
 .foot { display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: center; }
 .foot .c { color: var(--fg-3); font-size: 13.5px; }
 .foot .c a { color: var(--fg-2); }
-.foot .links { display: flex; flex-wrap: wrap; gap: 22px; margin-left: auto; }
+.foot .links { display: flex; flex-wrap: wrap; gap: 22px; margin-inline-start: auto; }
 .foot .links a { color: var(--fg-2); font-size: 13.5px; }
 .foot .links a:hover { color: var(--fg); text-decoration: none; }
-@media (max-width: 600px) { .foot .links { margin-left: 0; } }
+@media (max-width: 600px) { .foot .links { margin-inline-start: 0; } }
 
 /* ------------------------------------------------------------ prose pages */
 
@@ -1045,3 +990,96 @@ table.cfg td:first-child { white-space: nowrap; width: 1%; padding-right: 26px; 
 .hero-badge { display: inline-block; margin-top: 22px; }
 .hero-badge img { display: block; width: 150px; height: auto; }
 @media (max-width: 560px) { .announce-more { display: none; } }
+
+/* ------------------------------------------------------------ Persian pages */
+/* Letter-spacing breaks the joins between Persian letters, and the Latin sizes sit too tight. */
+@font-face {
+  font-family: Vazirmatn; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("fonts/Vazirmatn.woff2") format("woff2");
+}
+[lang="fa"], [lang="fa"] * { letter-spacing: 0 !important; }
+[lang="fa"] { font-family: Vazirmatn, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
+html[lang="fa"] body { font-family: inherit; line-height: 1.8; }
+html[lang="fa"] :is(h1, h2, h3) { line-height: 1.35; font-weight: 700; }
+html[lang="fa"] h1 { font-size: clamp(38px, 7vw, 72px); font-weight: 800; }
+html[lang="fa"] .lead { line-height: 1.8; }
+html[lang="fa"] .tile p { line-height: 1.75; }
+[dir="rtl"] .link::after { transform: rotate(135deg); }
+[dir="rtl"] .link:hover::after { transform: rotate(135deg) translate(2px, 2px); }
+[dir="rtl"] :is(code, pre, bdi) { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] pre { text-align: left; }
+[dir="rtl"] .device { direction: ltr; }
+[dir="rtl"] .ref-doc :is(ul, ol) { padding-left: 0; padding-right: 22px; }
+html[lang="fa"] .ref-doc :is(p, li) { line-height: 1.95; }
+html[lang="fa"] .ref-doc h2 { margin-top: clamp(44px, 6vw, 64px); }
+.ref-doc.prose table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+.ref-doc.prose :is(th, td) { text-align: start; padding: 10px 8px; border-bottom: 1px solid var(--hair-soft); vertical-align: top; }
+
+/* -------------------------------------------------------------- home page */
+html[lang="fa"] .sec-head { max-width: none; }
+.hero .hero-note { margin-top: 16px; color: var(--fg-3); font-size: 14px; }
+
+.facts {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden;
+  background: var(--hair-soft); border: 1px solid var(--hair-soft); border-radius: var(--r-m);
+}
+.facts > div { background: var(--surface); padding: clamp(18px, 2.4vw, 26px); }
+.facts b { display: block; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1.4; }
+.facts span { display: block; color: var(--fg-2); font-size: 14.5px; line-height: 1.7; }
+@media (max-width: 760px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+
+/* One part of the app per row: the words on one side, its screen on the other, changing sides. */
+.show {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 36px clamp(36px, 7vw, 96px); align-items: center;
+  margin-top: clamp(64px, 9vw, 112px);
+}
+.show:nth-of-type(even) .show-pic { order: -1; }
+.show .eyebrow { margin-bottom: 8px; }
+.show h3 { font-size: clamp(25px, 3.6vw, 36px); line-height: 1.5; }
+.show p:not(.eyebrow) { color: var(--fg-2); margin-top: 12px; }
+.show ul { list-style: none; padding: 0; margin: 20px 0 0; }
+.show li { position: relative; padding-inline-start: 30px; color: var(--fg); font-size: 16px; }
+.show li + li { margin-top: 10px; }
+.show li::before {
+  content: ""; position: absolute; inset-inline-start: 3px; top: .65em; width: 11px; height: 6px;
+  border-left: 2px solid var(--acc); border-bottom: 2px solid var(--acc); transform: rotate(-45deg);
+}
+.show-pic {
+  display: flex; justify-content: center; overflow: hidden; border-radius: var(--r-l);
+  background: radial-gradient(circle at 50% 100%, rgba(163, 230, 53, .16), transparent 65%), var(--surface);
+  border: 1px solid var(--hair-soft); padding: clamp(28px, 4vw, 48px) 24px 0;
+}
+.show-pic .device { width: min(290px, 100%); height: 480px; overflow: hidden; border-radius: 42px 42px 0 0; padding-bottom: 0; }
+@media (max-width: 760px) {
+  .show { grid-template-columns: minmax(0, 1fr); }
+  .show:nth-of-type(even) .show-pic { order: 0; }
+  .show-pic .device { height: 420px; }
+}
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 44px 0 0; padding: 0; list-style: none; }
+.steps li { border-top: 2px solid var(--acc); padding-top: 18px; }
+.steps b { display: block; color: var(--acc); font-size: 28px; font-weight: 800; line-height: 1.4; }
+.steps h3 { margin: 6px 0; }
+.steps p { color: var(--fg-2); font-size: 15.5px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; gap: 28px; } }
+
+.faq { margin-top: 32px; max-width: 820px; }
+.faq details { border-bottom: 1px solid var(--hair-soft); }
+.faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 18px 0; font-weight: 600; cursor: pointer; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--acc); font-size: 24px; font-weight: 400; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { color: var(--fg-2); padding: 0 0 20px; max-width: 68ch; }
+
+.last {
+  text-align: center; padding: clamp(44px, 7vw, 80px) 24px; border-radius: var(--r-l);
+  background: radial-gradient(circle at 50% 0, rgba(163, 230, 53, .2), transparent 62%), var(--surface);
+  border: 1px solid var(--hair-soft);
+}
+.last .lead { margin-inline: auto; }
+.last .actions { justify-content: center; margin-top: 26px; }
+.media-note { color: var(--fg-3); font-size: 13px; margin-top: 28px; text-align: center; }

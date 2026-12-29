@@ -15,6 +15,10 @@ const extra: Record<string, string> = {
   '1Y': '۱ سال',
   PR: 'رکورد',
 
+  // where the app comes from (lib/brand.ts): the packs name openGym's own site and stores
+  'Wear OS watches talk to the phone through Google Play services, which F-Droid apps leave out. The APK from opengym.ch and the Google Play app have the watch link.': 'ساعت‌های Wear OS از طریق سرویس‌های Google Play با گوشی ارتباط می‌گیرند و این نسخه آن را ندارد.',
+  'This version can’t reach a watch. Get openGym from Google Play or opengym.ch.': 'این نسخه به ساعت دسترسی ندارد.',
+
   // no language to choose
   'Units & language': 'واحدها',
   'Kilos or pounds, and the language you like best.': 'کیلوگرم یا پوند، هر کدام که راحت‌تری.',

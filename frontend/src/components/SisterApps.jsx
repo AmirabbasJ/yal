@@ -13,9 +13,8 @@ import { latinDigits } from '../lib/digits.ts'
 /* Sister apps (v1.4.5, gm-hooks): Settings → Integrations → Sister apps → openNutrition. Linking
    this device to an openNutrition account, read-only (lib/sister-nutrition.js), what it may show
    where, and the Home line about the fasting window. openRunning has no app yet: its contract is
-   docs/dev/SISTER_APPS.md, and runs come in through Apple Health / Health Connect meanwhile. */
+   openNutrition's docs, and runs come in through Apple Health / Health Connect meanwhile. */
 
-export const SISTER_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/dev/SISTER_APPS.md'
 
 /** This device's openNutrition link, kept up to date; with `range`, the days of it are fetched too. */
 export function useNutritionLink(range = null) {

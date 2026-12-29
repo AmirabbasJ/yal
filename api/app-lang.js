@@ -5,5 +5,8 @@
  * APP_LANG= (empty) in the environment gives every profile its own language back. */
 export const APP_LANG = process.env.APP_LANG ?? 'fa';
 
+/** The app's name as people read it (frontend/src/lib/brand.ts has the frontend's half). */
+export const APP_NAME = 'یل';
+
 /** The language to use for something in `lang` (a profile's own, or none). */
 export const shownLang = lang => APP_LANG || lang;

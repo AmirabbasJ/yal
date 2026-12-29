@@ -1,36 +1,54 @@
-// opengym.ch has two templates. The home page (index.html) is the landing page. Every other page
-// (docs, API, about, privacy, brand) is a reference page: the site's 1120 px column, a sticky
-// contents column on the left built from the page's own h2/h3, one reading column, and the same
-// phone drawer (.side) built from the same list. All pages share one header and one footer.
+// The website's shared header and footer, and the reference layout of the API page.
 //
-// applyRef(html) turns a page into a reference page and is idempotent: run it again on its own
-// output and nothing changes. The API page's generator (scripts/build-api-docs.mjs) calls it too,
-// so its --check stays honest. applyFooter(html) only swaps the footer (the home page).
-// Styles: website/ref.css. Behaviour (scrollspy, collapsing chapters): website/site.js.
+// applyChrome(html) puts the header and footer into a page; applyRef(html) also gives it a contents
+// column built from its own h2/h3 (scripts/build-api-docs.mjs uses it for website/api.html). Both can
+// run on their own output. Styles: website/styles.css and ref.css. Behaviour: website/site.js.
+// data-needs="source" / "contact": website/build.mjs fills these in, or drops them.
 
-export const FOOTER = `<footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+export const HEADER = `<nav><div class="wrap nav-in" lang="fa" dir="rtl">
+  <a class="brand" href="/" aria-label="یل">
+    <svg class="brand-mark" viewBox="25 17 140 94" aria-hidden="true"><path d="M25 88 L67 25 Q72 17 83 17 H113 L72 88 Q67 97 55 97 H25 Z"/><path d="M76 111 L119 48 Q124 40 135 40 H165 L123 103 Q117 111 106 111 Z"/></svg><span class="brand-word">یل</span>
+  </a>
+  <div class="nav-quick">
+    <a class="ql site" href="/#screens">داخل برنامه</a>
+    <a class="ql site" href="/#features">امکانات</a>
+    <a class="ql site" href="/#how">شروع کار</a>
+    <a class="ql site" href="/#faq">پرسش‌ها</a>
+    <a class="cta" href="/demo/">امتحان کن</a>
+  </div>
+  <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="منو">
+    <span></span><span></span>
+  </button>
+</div></nav>
+
+<!-- The header's links again, for the widths where the bar has room only for the logo. -->
+<div class="navsheet" id="sitemenu" role="navigation" aria-label="صفحه‌ها" aria-hidden="true" lang="fa" dir="rtl">
+  <div class="nl-rows">
+    <a class="nl" href="/#screens">داخل برنامه</a>
+    <a class="nl" href="/#features">امکانات</a>
+    <a class="nl" href="/#how">شروع کار</a>
+    <a class="nl" href="/#faq">پرسش‌ها</a>
+  </div>
+</div>`
+
+export const FOOTER = `<footer><div class="wrap foot" lang="fa" dir="rtl">
+  <span class="c">یل، نسخهٔ تغییریافتهٔ openGym · © 2026 Duarte Santos · <bdi>AGPL-3.0</bdi></span>
   <div class="links">
-    <a href="/docs">Docs</a>
-    <a href="/api">API</a>
-    <a href="/about">About</a>
-    <a href="/brand">Brand</a>
-    <a href="/privacy">Privacy</a>
-    <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">GitHub</a>
-    <a href="https://gitlab.com/DuarteSantos8/opengym" rel="noopener">GitLab mirror</a>
-    <a href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord</a>
-    <a href="/#download">Download</a>
+    <a href="/privacy.html">حریم خصوصی</a>
+    <a data-needs="source" href="https://source.example" rel="noopener">کد منبع</a>
   </div>
 </div></footer>`
 
 export const REF_CSS = 'ref.css?v=5'
 
-const MORE = [['/', 'Home'], ['/docs', 'Docs'], ['/api', 'API'], ['/about', 'About'], ['/brand', 'Brand'], ['/privacy', 'Privacy']]
+const MORE = [['/', 'Home'], ['/docs.html', 'Docs (Persian)'], ['/privacy.html', 'Privacy (Persian)']]
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const slug = s => strip(s).toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)
 
-export function applyFooter(html) {
-  return html.replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
+export function applyChrome(html) {
+  return html
+    .replace(/<nav><div class="wrap nav-in"[\s\S]*?<div class="navsheet"[\s\S]*?<\/div>\n<\/div>/, HEADER)
+    .replace(/<footer>[\s\S]*?<\/footer>/, FOOTER)
 }
 
 /** The page's chapters: [{ id, label, subs: [{ id, label }] }], adding ids to headings that lack one. */
@@ -98,5 +116,5 @@ export function applyRef(html, opt = {}) {
   html = html.replace(/<body class="[^"]*">/, '<body class="topnav ref-page">')
   html = html.replace(/\n<link rel="stylesheet" href="[^"]*ref\.css\?v=\d+">/g, '')
   html = html.replace(/(<link rel="stylesheet" href="[^"]*styles\.css\?v=\d+">)/, `$1\n<link rel="stylesheet" href="${REF_CSS}">`)
-  return applyFooter(html)
+  return applyChrome(html)
 }

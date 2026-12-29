@@ -47,16 +47,15 @@ export const DOOR_LIST = [
 export const SPECIAL = { kind: 'special' }
 
 /* The presents (v1.4.6): every Saturday before Christmas a door holds one instead of its usual
-   thing. In 2026 those are the 5th, 12th and 19th:
-     nutrition  openGym's sister app, openNutrition, to have a look at
+   thing. In 2026 those are the 12th and 19th:
      icon       the Christmas app icon, only for whoever opened this door in December 2026, kept
                 for good (S.prizes, lib/prizes.js)
      flame      the festive flame for the streak
-   Door 24 is the thank-you (SPECIAL). Later years keep the flame on the 19th; the icon was 2026's
-   and openNutrition only needs introducing once. */
-export const PRESENTS = { 2026: { 5: 'nutrition', 12: 'icon', 19: 'flame' } }
+   Door 24 is the Christmas wish (SPECIAL). Later years keep the flame on the 19th; the icon was
+   2026's. */
+export const PRESENTS = { 2026: { 12: 'icon', 19: 'flame' } }
 const LATER = { 19: 'flame' }
-const PRESENT_DOORS = Object.fromEntries(['nutrition', 'icon', 'flame'].map(p => [p, Object.freeze({ kind: 'present', present: p })]))
+const PRESENT_DOORS = Object.fromEntries(['icon', 'flame'].map(p => [p, Object.freeze({ kind: 'present', present: p })]))
 export const presentFor = (day, year) => (PRESENTS[Number(year)] || (Number(year) > 2026 ? LATER : {}))[day] || null
 /** The day the festive flame is given in `year`. */
 export const flameDay = year => Number(Object.entries(PRESENTS[Number(year)] || LATER).find(([, v]) => v === 'flame')?.[0]) || 19

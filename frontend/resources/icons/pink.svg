@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <!-- openGym app icon "pink", written by scripts/app-icons.mjs (the glyph of resources/icon.svg). -->
+  <!-- Yal app icon "pink", written by scripts/app-icons.mjs (the mark of resources/icon.svg). -->
   <rect width="512" height="512" fill="#ff375f"/>
-  <g fill="#ffffff">
-    <rect x="80" y="242" width="352" height="28"/>
-    <rect x="80" y="199" width="36" height="114"/>
-    <rect x="131" y="169" width="47" height="174"/>
-    <rect x="334" y="169" width="47" height="174"/>
-    <rect x="396" y="199" width="36" height="114"/>
+  <g fill="#ffffff" transform="translate(28 102.4) scale(2.4)">
+    <path d="M25 88 L67 25 Q72 17 83 17 H113 L72 88 Q67 97 55 97 H25 Z"/>
+    <path d="M76 111 L119 48 Q124 40 135 40 H165 L123 103 Q117 111 106 111 Z"/>
   </g>
 </svg>

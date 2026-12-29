@@ -15,8 +15,6 @@ export const CATEGORIES = [
   { id: 'backup', title: 'Backups & calendar' },
   { id: 'automation', title: 'Automation' },
   { id: 'ai', title: 'AI & API' },
-  // openGym's own family (gm-hooks, docs/dev/SISTER_APPS.md): read-only links, off until linked.
-  { id: 'sister', title: 'Sister apps' },
 ]
 
 // `syncs`: the lines of "What it does" in the detail sheet.
@@ -75,11 +73,6 @@ export const CARDS = [
     id: 'mcp', cat: 'ai', name: 'MCP server', translate: true, icon: 'plug', tint: 'var(--purple)',
     desc: 'Let Claude Desktop, Cursor and friends read your training log.',
     syncs: ['Runs next to your server, or over HTTPS with a token from Settings.', 'Sees and changes only what the token was given.'],
-  },
-  {
-    id: 'opennutrition', cat: 'sister', name: 'openNutrition', icon: 'tree', tint: 'var(--green)',
-    desc: 'Calories, protein and your fasting window, next to your training.',
-    syncs: ['Reads what you ate, never changes it.', 'Shows in your report, your month story and on Home.', 'The link stays on this device.'],
   },
 ]
 export const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]))

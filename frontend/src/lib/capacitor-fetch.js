@@ -11,9 +11,10 @@
 //
 // Only the subset the adapters use is implemented: method, headers, a JSON body, an abort
 // signal, and a response with ok/status/text()/json().
+import { APP_NAME_LATIN, SOURCE_URL } from './brand.ts'
 import { logRequest } from './net-log.js'
 
-const USER_AGENT = 'openGym/' + (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev') + ' (+https://opengym.ch)'
+const USER_AGENT = APP_NAME_LATIN + '/' + (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev') + (SOURCE_URL && ' (+' + SOURCE_URL + ')')
 
 export async function nativeFetch(url, init = {}) {
   let cap = null

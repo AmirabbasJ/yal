@@ -12,7 +12,7 @@ describe('the directory', () => {
     expect(cardState('webhook', web)).toEqual({ status: 'server', action: null })
     expect(cardState('mcp', web)).toEqual({ status: 'server', action: null })
     expect(ids(web)).not.toContain('coach')   // the server's Coach, not offered here
-    expect(directory(web).map(c => c.id)).toEqual(['health', 'training', 'backup', 'automation', 'ai', 'sister'])
+    expect(directory(web).map(c => c.id)).toEqual(['health', 'training', 'backup', 'automation', 'ai'])
   })
 
   it('openNutrition (gm-hooks): this device links itself, no server needed; off until linked, never in the demo', () => {
@@ -20,7 +20,7 @@ describe('the directory', () => {
     expect(cardState('opennutrition', { ...web, nutrition: { url: 'https://n.example', at: 1 } })).toEqual({ status: 'connected', action: 'manage' })
     expect(cardState('opennutrition', { ...web, nutrition: { url: 'https://n.example', error: 'revoked' } })).toEqual({ status: 'attention', action: 'manage' })
     expect(cardState('opennutrition', { ...web, demo: true })).toBeNull()
-    expect(ids({ ...web, mod: id => id !== 'integrations' })).not.toContain('opennutrition')
+    expect(ids(web)).not.toContain('opennutrition')
   })
 
   it('a phone reading only vitals or sport counts as connected, not off', () => {

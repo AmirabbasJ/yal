@@ -221,7 +221,7 @@ const OWN = {
 
 // 1.4.5: the five languages the watch learned, and the few lines only Wear OS says in the redesign
 // ("phone", not "iPhone"; a remote for the music instead of Apple's Now Playing).
-Object.assign(OWN.open_phone_once, {"cs": "Otevři jednou openGym v telefonu a tvoje rutiny se tu objeví.", "fa": "یک بار openGym را روی گوشی باز کن تا روال‌هایت اینجا بیایند.", "id": "Buka openGym sekali di ponselmu, rutinitasmu akan muncul di sini.", "lt": "Kartą atidaryk openGym telefone ir tavo rutinos atsiras čia.", "vi": "Mở openGym trên điện thoại một lần là các bài tập của bạn sẽ hiện ở đây."})
+Object.assign(OWN.open_phone_once, {"cs": "Otevři jednou openGym v telefonu a tvoje rutiny se tu objeví.", "fa": "یک بار یل را روی گوشی باز کن تا روال‌هایت اینجا بیایند.", "id": "Buka openGym sekali di ponselmu, rutinitasmu akan muncul di sini.", "lt": "Kartą atidaryk openGym telefone ir tavo rutinos atsiras čia.", "vi": "Mở openGym trên điện thoại một lần là các bài tập của bạn sẽ hiện ở đây."})
 Object.assign(OWN.start_on_phone, {"cs": "Spusť ho v telefonu a objeví se tady.", "fa": "روی گوشی شروعش کن تا اینجا بیاید.", "id": "Mulai di ponselmu, nanti muncul di sini.", "lt": "Pradėk telefone ir jis atsiras čia.", "vi": "Bắt đầu trên điện thoại là nó hiện ở đây."})
 Object.assign(OWN.ended_on_phone, {"cs": "Ukončeno v telefonu", "fa": "روی گوشی تمام شد", "id": "Diakhiri di ponsel", "lt": "Baigta telefone", "vi": "Đã kết thúc trên điện thoại"})
 Object.assign(OWN.log_on_phone, {"cs": "Tohle zapiš v telefonu.", "fa": "این یکی را روی گوشی ثبت کن.", "id": "Yang ini dicatat di ponsel.", "lt": "Šitą įrašyk telefone.", "vi": "Bài này ghi trên điện thoại nhé."})
@@ -326,7 +326,7 @@ ${body}
 /* ---------- writing ---------- */
 
 const enWatch = readLproj('en')
-const en = { app_name: 'openGym Beta' }
+const en = { app_name: 'یل' }
 for (const [name, key] of Object.entries(FROM_APP)) en[name] = key
 for (const [name, [key, fmt]] of Object.entries(COMPOSED)) en[name] = fmt(key)
 for (const [name, key] of Object.entries(FROM_WATCH)) en[name] = androidFormat(enWatch[key] || key)

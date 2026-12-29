@@ -1,5 +1,10 @@
 # Third-party notices
 
+**Yal (یل) is a modified version of [openGym](https://github.com/DuarteSantos8/openGym)**, changed since
+December 2026: Persian only, with its own name, logo, calendar and texts. It is not made or endorsed
+by openGym's author. Yal's changes are under the same licence, the GNU AGPL v3.0. Everything below is
+openGym's own notice and still applies; "openGym" in it means the original project.
+
 openGym — Copyright (C) 2026 Duarte Santos.
 openGym's own code is licensed under the **GNU AGPL v3.0** (see [LICENSE](LICENSE)).
 
@@ -13,6 +18,11 @@ permission covers only builds published by the copyright holder, Duarte Santos. 
 extend to forks, modified versions or builds published by anyone else, and it does not cover
 other app stores. It applies to the distribution channel only and does not otherwise limit
 the license.
+
+## Website font
+
+The website's Persian font, `website/fonts/Vazirmatn.woff2`, is [Vazirmatn](https://github.com/rastikerdar/vazirmatn)
+by Saber Rastikerdar and contributors, under the **SIL Open Font License 1.1** (`website/fonts/OFL.txt`).
 
 ## Body diagram geometry
 

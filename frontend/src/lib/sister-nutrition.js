@@ -12,7 +12,7 @@
 //      with that token, never writes anything, and keeps the answer here.
 //
 // The contract, and what openNutrition still has to add (the code, CORS for the web app, protein
-// meals and the fasting window), is docs/dev/SISTER_APPS.md. Everything here works with the summary
+// meals and the fasting window), is openNutrition's docs. Everything here works with the summary
 // openNutrition serves today; the extras show once it sends them.
 //
 // Device-local on purpose, like the WebDAV backup (lib/webdav.js): the token is a secret, so it is
@@ -83,7 +83,7 @@ export function cleanDay(d) {
 }
 
 /**
- * The fasting part of the answer (additive in v1, docs/dev/SISTER_APPS.md), or null:
+ * The fasting part of the answer (additive in v1, openNutrition's docs), or null:
  * { goalHours, startedAt (ms) | null, endsAt (ms) | null, window: { opensAt, closesAt } | null }.
  * The eating window is openNutrition's own when it sends one, else the hours a fast leaves:
  * from the end of the last fast, 24 - goal hours long.
@@ -146,7 +146,7 @@ const DAY = 86400000
 const isoAt = t => new Date(t).toISOString().slice(0, 10)
 
 // The phone app asks from native code (no CORS there); the web app needs openNutrition to allow
-// openGym's origin (docs/dev/SISTER_APPS.md, "CORS").
+// openGym's origin (openNutrition's docs, "CORS").
 const doFetch = (url, init) => nativeFetch(url, init)
 
 export class LinkError extends Error {

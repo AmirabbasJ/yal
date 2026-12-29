@@ -76,7 +76,7 @@ export default function WearSettingsPage ({ api = { status: wearStatus, channel:
       {view.watches.map((w, i) => <Row key={w.id || i} icon="watch" iconTint={wearWatchLine(w) === 'connected' ? 'var(--green)' : 'var(--grey)'}
         title={w.name || t('Wear OS watch')} subtitle={watchLine(w)} />)}
     </Section>}
-    {view.getApp && <Section>
+    {view.getApp && WEAR_DOCS && <Section>
       <Row icon="download" iconTint="var(--green)" accessory="chevron" title={t('Get openGym for Wear OS')}
         onClick={() => window.open(WEAR_DOCS, '_blank', 'noopener,noreferrer')} />
     </Section>}

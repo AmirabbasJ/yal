@@ -5,6 +5,13 @@ For people, the same map with diagrams is [docs/ARCHITECTURE.md](docs/ARCHITECTU
 
 ## What this is
 
+**This repository is Yal (یل), a Persian-only modified version of openGym.** Name, logo and source links
+are in `frontend/src/lib/brand.ts` (server: `api/app-lang.js`); `brandText` swaps the name in the Persian
+texts as they load, so code, i18n keys and storage ids keep saying openGym and upstream still merges.
+The logo is `assets/brand/yal-mark.svg`; after changing `frontend/resources/icon.svg` run
+`node scripts/brand-assets.mjs && node scripts/app-icons.mjs` in `frontend/`. Never drop openGym's
+copyright or the Gym visual notice (NOTICE.md). The rest of this file describes openGym.
+
 openGym is a self-hosted gym and body-weight tracker. Two containers (`api` + `web`) plus a
 `./data` folder the user owns: no third-party account, no telemetry. Passkey (WebAuthn) login,
 installable as a PWA, and Capacitor apps for Android and iPhone (with an Apple Watch app and
@@ -30,7 +37,7 @@ mcp/        Optional MCP server: stdio (src/index.js, reads DATA_DIR or the api)
             HTTP (src/http.js, the opt-in `mcp` container behind /mcp, scoped tokens only).
             Write tools (log_workout, routines) save through the api. docs/MCP_REMOTE.md.
 scripts/    Build, CI and release helpers (scripts/README.md).
-website/    opengym.ch, plain HTML/CSS/JS, deployed separately.
+website/    The Yal website (Persian), plain HTML/CSS/JS; `node website/build.mjs` writes dist/.
 helm/, kubernetes/, contrib/nix/   Other ways to deploy.
 docs/       Guides indexed in docs/README.md; docs/dev/ holds feature design notes.
 ```
@@ -66,8 +73,6 @@ cd frontend && npm run build:mobile   # VITE_MOBILE build + 180 px media from ca
 
 There is no linter/formatter config and no TypeScript; match the existing style by hand.
 
-GitHub (`github.com/DuarteSantos8/openGym`) is the home of the project; `.github/workflows/mirror.yml`
-pushes `main` and `v*` tags to the GitLab mirror (fast-forward only, never push or merge there).
 Pull requests are gated by `.github/workflows/test.yml`; `ios.yml` compiles the iPhone app on a Mac
 runner. Release packages (APK, Play bundle, App Store IPA) are built and signed on the release
 machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).

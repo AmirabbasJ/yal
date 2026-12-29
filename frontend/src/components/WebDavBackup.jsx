@@ -1,3 +1,4 @@
+import { docUrl } from '../lib/brand.ts'
 import { useEffect, useState } from 'react'
 import { useUI } from '../store/useUI.js'
 import { useStore } from '../store/useStore.js'
@@ -14,7 +15,7 @@ import Icon from './Icon.jsx'
    the name and password, a daily backup on this device, Back up now and Restore. The rules and
    the client are lib/webdav.js; the runs lib/webdav-run.js. */
 
-export const WEBDAV_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/WEBDAV_BACKUP.md'
+export const WEBDAV_DOCS = docUrl('docs/WEBDAV_BACKUP.md')
 
 /** This device's WebDAV settings, with `foreign` while another account than the one active set them up. */
 export function useWebdavConfig() {
@@ -102,7 +103,7 @@ export function WebDavSetup({ close, cfg = null }) {
     <p className="intg-lead">{t('A copy of everything, once a day, in a folder of your own: Nextcloud, ownCloud, a NAS, anything that speaks WebDAV. Your server, nobody else’s.')}</p>
     <label className="intg-label" htmlFor="dav-url">{t('Folder address')}</label>
     <TextField id="dav-url" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-      placeholder="https://cloud.example.com/remote.php/dav/files/me/openGym/" value={url} onChange={e => setUrl(e.target.value)} />
+      placeholder="https://cloud.example.com/remote.php/dav/files/me/yal/" value={url} onChange={e => setUrl(e.target.value)} />
     {problem && <div className="small" style={{ color: 'var(--red)', marginTop: 4 }}>{t(problem)}</div>}
     <label className="intg-label" htmlFor="dav-user">{t('User name')}</label>
     <TextField id="dav-user" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="username" value={user} onChange={e => setUser(e.target.value)} />
@@ -113,7 +114,7 @@ export function WebDavSetup({ close, cfg = null }) {
     {err && <div className="small" role="alert" style={{ color: 'var(--red)', margin: '4px 0 10px' }}>{err}</div>}
     <Button variant="primary" disabled={busy || !url || !!problem} onClick={save}>{busy ? t('Checking…') : t('Connect')}</Button>
     <div style={{ height: 8 }} />
-    <Button variant="tinted" onClick={() => window.open(WEBDAV_DOCS, '_blank', 'noopener')}>{t('How to set it up')}</Button>
+    {WEBDAV_DOCS && <Button variant="tinted" onClick={() => window.open(WEBDAV_DOCS, '_blank', 'noopener')}>{t('How to set it up')}</Button>}
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{cfg ? t('Cancel') : t('Done')}</Button>
   </>

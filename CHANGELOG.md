@@ -1,5 +1,7 @@
 # Changelog
 
+Up to v1.4.7 this is the history of openGym, the project Yal is based on, kept as written.
+
 Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the release notes on
 GitHub and GitLab are that section, word for word. New work goes under `## Unreleased` until the
 tag. Write it for the people using the app: what changed for them, short, no em dashes.

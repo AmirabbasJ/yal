@@ -42,7 +42,7 @@ describe('boot watchdog', () => {
     expect(b.querySelector('svg')).toBeNull()
     expect(b.getAttribute('role')).toBe('alert')
     expect(b.hasAttribute('aria-hidden')).toBe(false)
-    expect(b.textContent).toContain('openGym در این مرورگر اجرا نشد.')
+    expect(b.textContent).toContain('یل در این مرورگر اجرا نشد.')
     expect(b.querySelector('code').textContent).toContain('Invalid regular expression: invalid group specifier name at media-refs-CaxawJNr.js:1')
     const reload = b.querySelector('button')
     expect(reload.textContent).toBe('بارگذاری دوباره')
@@ -66,7 +66,7 @@ describe('boot watchdog', () => {
     window.dispatchEvent(new ErrorEvent('error', { message: "TypeError: undefined is not an object (evaluating 'a.b')", filename: 'https://gym.test/assets/x.js', lineno: 3 }))
     expect(boot().className).toBe('')
     vi.advanceTimersByTime(10000)
-    expect(boot().textContent).toContain('openGym در این مرورگر اجرا نشد.')
+    expect(boot().textContent).toContain('یل در این مرورگر اجرا نشد.')
     expect(boot().querySelector('code').textContent).toContain("undefined is not an object (evaluating 'a.b') at x.js:3")
   })
 
@@ -74,7 +74,7 @@ describe('boot watchdog', () => {
     vi.advanceTimersByTime(9999)
     expect(boot().querySelector('svg')).not.toBeNull()
     vi.advanceTimersByTime(1)
-    expect(boot().textContent).toContain('اجرای openGym بیش از حد طول کشید.')
+    expect(boot().textContent).toContain('اجرای یل بیش از حد طول کشید.')
   })
 
   it('waits for the boot screen when the failure comes before the page is there', () => {

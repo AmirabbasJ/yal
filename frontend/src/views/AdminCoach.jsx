@@ -387,7 +387,7 @@ export default function AdminCoach() {
 
           <div className="adm-group-t" style={{ marginTop: 14 }}>{adminT("Routines library")}</div>
           <div className="adm-hint">{adminT("Where the app looks for community routines the Coach can suggest, next to the built-in starter plans (docs/ROUTINES_LIBRARY.md). Empty is opengym.ch's;")}{' '}<code>{'off'}</code>{' '}{adminT("keeps to the built-in ones. The app fetches it, not this server.")}</div>
-          <TextField key={d.routinesUrl || ''} defaultValue={d.routinesUrl || ''} placeholder={"https://opengym.ch/routines/index.json"} inputMode="url" autoCapitalize="none" autoCorrect="off"
+          <TextField key={d.routinesUrl || ''} defaultValue={d.routinesUrl || ''} placeholder={"https://example.com/routines/index.json"} inputMode="url" autoCapitalize="none" autoCorrect="off"
             onBlur={e => e.target.value !== (d.routinesUrl || '') && patch({ routinesUrl: e.target.value })} />
 
           <div className="adm-group-t" style={{ marginTop: 14 }}>{adminT("Whose account pays")}</div>

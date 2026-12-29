@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["234L56UV8V.ch.opengym.app"],
+        "appIDs": [],
         "components": [
           { "/": "/nfc", "comment": "NFC stickers" },
           { "/": "/nfc/*" },

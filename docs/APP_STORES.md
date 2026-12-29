@@ -1,5 +1,9 @@
 # openGym in Google Play and the App Store
 
+> **Yal has no published phone or watch app yet.** This page comes from openGym and describes openGym's own
+> store listings, keys and release machine. The code is the same; the listings are not Yal's. See
+> [MOBILE.md](MOBILE.md).
+
 openGym ships to phones three ways, and to watches two more, all from the same code and the same version number:
 
 | | Where | Who installs updates | Built where |
@@ -215,6 +219,6 @@ on the phone (Settings → Reset, or uninstall).
 ## Licensing
 
 The repository's `NOTICE.md` carries an app-store exception to the AGPL (an additional
-permission under AGPL §7, since July 2026). The [Contributor License Agreement](../CLA.md)
+permission under AGPL §7, since July 2026). The Contributor License Agreement (openGym's, not used here)
 (live since October 2026) covers the rest: it lets the project keep publishing and updating the
 store apps long term, contributions included.

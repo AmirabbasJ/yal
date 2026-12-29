@@ -1,3 +1,4 @@
+import { docUrl } from '../lib/brand.ts'
 import { useEffect, useState } from 'react'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
@@ -13,7 +14,7 @@ import Icon from './Icon.jsx'
    to. The server makes and keeps the address (api/integrations/calendar.js); this sheet turns it
    on, copies it, changes what it shows, makes a new one, or turns it off. */
 
-export const CALENDAR_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/CALENDAR.md'
+export const CALENDAR_DOCS = docUrl('docs/CALENDAR.md')
 const toast = m => useUI.getState().toast(m)
 
 export const calendarSheet = onChange => useUI.getState().openSheet(close => <CalendarSheet close={close} onChange={onChange} />)
@@ -53,7 +54,7 @@ export function CalendarSheet({ close, onChange }) {
     {doneRow}
     <Button variant="primary" disabled={busy} onClick={() => apply(() => setCalendar({ done }))}>{t('Make my calendar link')}</Button>
     <div style={{ height: 8 }} />
-    <Button variant="tinted" onClick={() => window.open(CALENDAR_DOCS, '_blank', 'noopener')}>{t('How to set it up')}</Button>
+    {CALENDAR_DOCS && <Button variant="tinted" onClick={() => window.open(CALENDAR_DOCS, '_blank', 'noopener')}>{t('How to set it up')}</Button>}
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Done')}</Button>
   </>

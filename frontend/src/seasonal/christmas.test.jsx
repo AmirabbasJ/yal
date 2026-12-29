@@ -442,12 +442,11 @@ describe('the calendar', () => {
     expect(host.querySelector('[data-lit="1"]').textContent).toContain('Bauble lit')
   })
 
-  it('door 24: a thank-you from Duarte, and the star lights up', async () => {
+  it('door 24: a Christmas wish, and the star lights up', async () => {
     vi.setSystemTime(new Date(2026, 11, 24, 9))
     await openDay(24)
     const thanks = host.querySelector('[data-thanks]')
-    expect(thanks.textContent).toContain('openGym would not exist without you')
-    expect(thanks.textContent).toContain('Duarte Santos')
+    expect(thanks.textContent).toContain('Merry Christmas')
     expect(host.querySelector('[data-review]')).toBeNull()
     act(() => host.querySelector('.xm-back').click())
     expect(host.querySelector('.xm-star.xm-lit')).not.toBeNull()
@@ -469,22 +468,6 @@ describe('the calendar', () => {
     expect(store.S.prizes).toEqual(['xmas-icon-2026'])
     expect(host.querySelector('[data-present="icon"]').textContent).toContain('Christmas 2026')
   })
-
-  it('the 5th: openNutrition, with a way to have a look', async () => {
-    vi.setSystemTime(new Date(2026, 11, 5, 9))
-    await openDay(5)
-    expect(host.querySelector('[data-present="nutrition"]').textContent).toContain('openNutrition')
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-    act(() => button('Have a look').click())
-    expect(open).toHaveBeenCalledWith('https://opennutrition.ch', '_blank', 'noopener,noreferrer')
-    expect(store.S.advent.done).toEqual([5])
-    expect(host.querySelector('[data-present="nutrition"]').textContent).toContain('#announcements')
-    act(() => button('Join the Discord').click())
-    expect(open).toHaveBeenLastCalledWith('https://discord.gg/e62jY6fwVb', '_blank', 'noopener,noreferrer')
-    expect(store.S.advent.done).toEqual([5])
-    open.mockRestore()
-  })
-
 
   it('not before 1 December 2026: open() refuses and nothing is drawn on Home', async () => {
     vi.setSystemTime(new Date(2026, 10, 30, 23, 59))

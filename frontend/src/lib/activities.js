@@ -7,7 +7,7 @@
 //   - an import from another app (Apple Health export.xml workouts, or a Hevy/Strong session that
 //     was only sport) ('import');
 //   - typed in by hand on the day sheet or in History ('manual');
-//   - later openRunning, over the pairing contract in docs/dev/SISTER_APPS.md ('or').
+//   - later openRunning, over the pairing contract in openNutrition's docs ('or').
 //
 // They show in History and the month calendar, they load the muscles they use in the recovery
 // model (lib/recovery.js `activities`), and they count for the week streak only when the profile

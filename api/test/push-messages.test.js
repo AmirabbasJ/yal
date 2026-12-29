@@ -9,7 +9,7 @@ test('localizes every server-generated notification in pt-BR', () => {
     tag: 'rest-timer',
   });
   assert.deepEqual(testPush('pt-BR'), {
-    title: 'openGym',
+    title: 'یل',
     body: 'Notificação de teste ✅ É assim que os alertas aparecem.',
     tag: 'test',
   });
@@ -27,7 +27,7 @@ test('localizes every server-generated notification in id', () => {
     tag: 'rest-timer',
   });
   assert.deepEqual(testPush('id'), {
-    title: 'openGym',
+    title: 'یل',
     body: 'Notifikasi uji coba ✅ Begini tampilan notifikasinya.',
     tag: 'test',
   });
@@ -50,7 +50,7 @@ test('localizes every server-generated notification in fa', () => {
     tag: 'rest-timer',
   });
   assert.deepEqual(testPush('fa'), {
-    title: 'openGym',
+    title: 'یل',
     body: 'اعلان آزمایشی ✅ هشدارها این شکلی‌اند.',
     tag: 'test',
   });

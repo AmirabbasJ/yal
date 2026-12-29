@@ -15,6 +15,7 @@
 // Nothing here reads more than it needs or keeps more than a few numbers: the summary holds a
 // flag, a year and at most a few years with workouts, whatever the state file says.
 import { WRAPPED_COPY } from './wrapped-copy.js';
+import { APP_NAME } from './app-lang.js';
 
 export const WRAPPED_HOUR = 18;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,5 +66,5 @@ const copyFor = lang => {
 /** The push itself: a fixed title and body with the year in, nothing from the profile. */
 export function wrappedPush(lang, year) {
   const c = copyFor(lang);
-  return { title: c.title.replace('{0}', () => String(year)), body: c.body, tag: 'wrapped' };
+  return { title: c.title.replace('{0}', () => String(year)).replace('openGym', APP_NAME), body: c.body, tag: 'wrapped' };
 }
